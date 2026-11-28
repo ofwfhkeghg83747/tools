@@ -2,211 +2,167 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<meta name="theme-color" content="#000000">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>iPhone</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>NFC Записыватель</title>
 <style>
-*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;width:100%;background:#000;overflow:hidden;
-  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;
-  color:#fff;user-select:none;-webkit-user-select:none;touch-action:manipulation}
-.screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  text-align:center;padding:32px;opacity:0;pointer-events:none;transition:opacity .4s;background:#000}
-.screen.active{opacity:1;pointer-events:auto}
-
-.logo{width:76px;height:76px;margin-bottom:38px}
-.logo svg{width:100%;height:100%;fill:#fff}
-.bar{width:170px;height:4px;border-radius:4px;background:rgba(255,255,255,.18);overflow:hidden}
-.bar i{display:block;height:100%;width:0;background:#fff;border-radius:4px}
-
-.err-icon{width:64px;height:64px;border-radius:50%;border:2px solid #ff3b30;color:#ff3b30;
-  display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:300;margin-bottom:28px}
-.err-title{font-size:22px;font-weight:600;margin-bottom:12px}
-.err-text{font-size:15px;line-height:1.5;color:rgba(255,255,255,.62);max-width:300px;margin-bottom:26px}
-.err-code{font-size:12px;letter-spacing:1.6px;color:rgba(255,255,255,.32);font-family:ui-monospace,Menlo,monospace}
-
-.off-line{position:absolute;left:50%;top:50%;height:2px;width:0;background:#fff;
-  transform:translate(-50%,-50%);border-radius:2px}
-#s-off.collapse .off-line{animation:collapse .9s cubic-bezier(.4,0,.2,1) forwards}
-@keyframes collapse{0%{width:100%;opacity:1}60%{width:100%;opacity:1}100%{width:0;opacity:0}}
-.boot-msg{font-size:14px;letter-spacing:.4px;color:rgba(255,255,255,.55);
-  opacity:0;transform:translateY(6px);transition:.7s}
-.boot-msg.show{opacity:1;transform:translateY(0)}
-
-.nfc-wrap{position:relative;width:140px;height:140px;display:flex;align-items:center;justify-content:center;margin-bottom:36px}
-.ring{position:absolute;inset:0;border-radius:50%;border:1.5px solid rgba(10,132,255,.55);animation:pulse 2.2s ease-out infinite}
-.ring:nth-child(2){animation-delay:.7s}.ring:nth-child(3){animation-delay:1.4s}
-@keyframes pulse{0%{transform:scale(.55);opacity:.9}100%{transform:scale(1.15);opacity:0}}
-.nfc-icon{width:56px;height:56px;color:#0a84ff;z-index:2}
-.nfc-icon svg{width:100%;height:100%}
-.nfc-title{font-size:20px;font-weight:600;margin-bottom:10px}
-.nfc-sub{font-size:14px;color:rgba(255,255,255,.5);line-height:1.5;max-width:300px;margin-bottom:28px}
-.nfc-status{margin-top:20px;font-size:13px;color:rgba(255,255,255,.5);min-height:18px;max-width:300px;line-height:1.5}
-.nfc-status.ok{color:#30d158}
-.nfc-status.err{color:#ff453a}
-.tap-hint{position:absolute;bottom:34px;font-size:12px;color:rgba(255,255,255,.32)}
-
-.check{width:74px;height:74px;border-radius:50%;border:2px solid #30d158;color:#30d158;
-  display:flex;align-items:center;justify-content:center;font-size:38px;margin-bottom:28px;animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
-@keyframes pop{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}
-.msg-card{border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);
-  border-radius:16px;padding:20px 22px;max-width:320px;margin-bottom:22px;text-align:left}
-.msg-label{font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:rgba(255,255,255,.35);margin-bottom:10px}
-.msg-card p{font-size:15px;line-height:1.5}
-.btn{border:1px solid rgba(255,255,255,.22);background:transparent;color:#fff;
-  font-size:14px;padding:11px 26px;border-radius:999px;cursor:pointer;font-family:inherit;margin-top:10px}
-.btn:active{background:rgba(255,255,255,.12)}
+  :root { color-scheme: dark; }
+  body {
+    margin: 0; padding: 20px; box-sizing: border-box;
+    background: #000; color: #fff; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    min-height: 100vh; text-align: center;
+  }
+  .container { width: 100%; max-width: 400px; }
+  h1 { font-size: 24px; margin-bottom: 8px; }
+  p { color: #888; font-size: 14px; margin-bottom: 30px; line-height: 1.4; }
+  
+  .input-group { text-align: left; margin-bottom: 20px; }
+  label { display: block; font-size: 13px; color: #aaa; margin-bottom: 8px; font-weight: 500; }
+  input[type="text"] {
+    width: 100%; box-sizing: border-box; padding: 16px; font-size: 16px;
+    background: #1c1c1e; border: 1px solid #333; border-radius: 12px;
+    color: #fff; outline: none; transition: border-color 0.2s;
+  }
+  input[type="text"]:focus { border-color: #0a84ff; }
+  
+  .radio-group { display: flex; gap: 10px; margin-bottom: 30px; }
+  .radio-btn {
+    flex: 1; padding: 12px; background: #1c1c1e; border: 1px solid #333;
+    border-radius: 10px; cursor: pointer; font-size: 14px; transition: all 0.2s;
+  }
+  .radio-btn.active { background: #0a84ff; border-color: #0a84ff; color: #fff; font-weight: 600; }
+  
+  button.write-btn {
+    width: 100%; padding: 18px; font-size: 17px; font-weight: 600;
+    background: #0a84ff; color: #fff; border: none; border-radius: 14px;
+    cursor: pointer; transition: opacity 0.2s;
+  }
+  button.write-btn:active { opacity: 0.7; }
+  button.write-btn:disabled { background: #333; color: #888; cursor: not-allowed; }
+  
+  #status {
+    margin-top: 25px; padding: 16px; border-radius: 12px;
+    font-size: 15px; line-height: 1.5; word-break: break-word;
+    background: #1c1c1e; display: none;
+  }
+  #status.show { display: block; }
+  .err { color: #ff453a; border: 1px solid rgba(255,69,58,0.3); }
+  .ok { color: #30d158; border: 1px solid rgba(48,209,88,0.3); }
+  .info { color: #0a84ff; border: 1px solid rgba(10,132,255,0.3); }
 </style>
 </head>
 <body>
 
-<div class="screen active" id="s-load">
-  <div class="logo">
-    <svg viewBox="0 0 384 512"><path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/></svg>
+<div class="container">
+  <h1>NFC Записыватель</h1>
+  <p>Введи данные, нажми «Записать» и приложи метку к задней крышке телефона.</p>
+
+  <div class="input-group">
+    <label>Что записать на метку:</label>
+    <input type="text" id="payload" placeholder="Например: com.inevsi.tums или Привет" value="com.inevsi.tums">
   </div>
-  <div class="bar"><i id="bar"></i></div>
-</div>
 
-<div class="screen" id="s-err">
-  <div class="err-icon">!</div>
-  <div class="err-title">Ошибка iPhone</div>
-  <div class="err-text">Не удалось завершить загрузку системы.<br>Устройство будет выключено.</div>
-  <div class="err-code" id="errCode">КОД: 0xNFC-403</div>
-</div>
-
-<div class="screen" id="s-off">
-  <div class="off-line"></div>
-  <div class="boot-msg" id="bootMsg">NFC: Томс включил телефон</div>
-</div>
-
-<div class="screen" id="s-nfc">
-  <div class="nfc-wrap">
-    <div class="ring"></div><div class="ring"></div><div class="ring"></div>
-    <div class="nfc-icon">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
-        <path d="M5.5 4.5a12.5 12.5 0 0 1 0 15"/>
-        <path d="M9.5 7a8.5 8.5 0 0 1 0 10"/>
-        <path d="M13.5 9.4a4.6 4.6 0 0 1 0 5.2"/>
-        <circle cx="17.6" cy="12" r="1.15" fill="currentColor" stroke="none"/>
-      </svg>
-    </div>
+  <label>Тип данных:</label>
+  <div class="radio-group">
+    <div class="radio-btn active" data-type="text">Обычный текст</div>
+    <div class="radio-btn" data-type="uri">Ссылка / Пакет</div>
   </div>
-  <div class="nfc-title">Приложите NFC метку</div>
-  <div class="nfc-sub" id="nfcSub">Коснитесь экрана, затем поднесите метку к задней стороне телефона.</div>
-  <div class="nfc-status" id="nfcStatus"></div>
-  <div class="tap-hint">нажми в любом месте экрана</div>
-</div>
 
-<div class="screen" id="s-done">
-  <div class="check">✓</div>
-  <div class="msg-card">
-    <div class="msg-label">Записано на метку</div>
-    <p id="doneText"></p>
-  </div>
-  <button class="btn" id="restart">Заново</button>
+  <button class="write-btn" id="writeBtn">Записать на метку</button>
+  <div id="status"></div>
 </div>
 
 <script>
-(function(){
-"use strict";
-var $=function(id){return document.getElementById(id)};
-var screens=document.querySelectorAll('.screen');
-var LOAD_MS=60000, ERR_MS=6000, OFF_MS=3500;
-var MSG='Привет, это сообщение от Apple. По закону, если включить телефон Apple, iPhone выдаст ошибку';
-var timers=[],raf=null;
-function later(fn,ms){var t=setTimeout(fn,ms);timers.push(t);return t}
-function clearAll(){timers.forEach(clearTimeout);timers=[];if(raf)cancelAnimationFrame(raf);raf=null}
-function show(id){for(var i=0;i<screens.length;i++)screens[i].classList.remove('active');$(id).classList.add('active')}
+  var currentType = 'text';
+  var writeBtn = document.getElementById('writeBtn');
+  var statusDiv = document.getElementById('status');
+  var payloadInput = document.getElementById('payload');
 
-function goFS(){
-  var d=document.documentElement;
-  var fn=d.requestFullscreen||d.webkitRequestFullscreen||d.mozRequestFullScreen||d.msRequestFullscreen;
-  if(fn){try{fn.call(d)}catch(e){}}
-  if(screen.orientation&&screen.orientation.lock){try{screen.orientation.lock('portrait').catch(function(){})}catch(e){}}
-}
-['click','touchstart','keydown'].forEach(function(ev){document.addEventListener(ev,goFS,{once:true,passive:true})});
-window.addEventListener('load',function(){setTimeout(goFS,50)});
+  // Переключатель типа данных
+  document.querySelectorAll('.radio-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      document.querySelectorAll('.radio-btn').forEach(function(b) { b.classList.remove('active'); });
+      btn.classList.add('active');
+      currentType = btn.getAttribute('data-type');
+      
+      if (currentType === 'uri') {
+        payloadInput.placeholder = 'https://... или com.package.name';
+      } else {
+        payloadInput.placeholder = 'Любой текст...';
+      }
+    });
+  });
 
-var bar=$('bar'),t0=0;
-function startLoading(){show('s-load');bar.style.width='0%';t0=performance.now();raf=requestAnimationFrame(tick)}
-function tick(now){
-  var p=(now-t0)/LOAD_MS;if(p>1)p=1;
-  bar.style.width=(p*100).toFixed(2)+'%';
-  if(p<1)raf=requestAnimationFrame(tick);else{raf=null;later(showError,400)}
-}
-function showError(){
-  show('s-err');
-  $('errCode').textContent='КОД: 0x'+Math.floor(Math.random()*0xFFFF).toString(16).toUpperCase()+'-NFC';
-  if(navigator.vibrate)navigator.vibrate([80,60,80]);
-  later(shutdown,ERR_MS);
-}
-function shutdown(){
-  var off=$('s-off');show('s-off');
-  off.classList.remove('collapse');$('bootMsg').classList.remove('show');
-  void off.offsetWidth;off.classList.add('collapse');
-  later(function(){$('bootMsg').classList.add('show')},900);
-  later(startNFC,OFF_MS);
-}
-
-/* ============ NFC ============ */
-var st=$('nfcStatus'),nfcArmed=false,writing=false;
-function setStatus(msg,cls){st.textContent=msg;st.className='nfc-status '+(cls||'')}
-
-function startNFC(){
-  show('s-nfc');
-  nfcArmed=true;writing=false;
-  if(!('NDEFReader' in window)){
-    setStatus('Этот браузер не умеет Web NFC. Нужен Chrome на Android + HTTPS. На iPhone невозможно.','err');
-    return;
+  function showStatus(msg, className) {
+    statusDiv.innerHTML = msg;
+    statusDiv.className = 'show ' + (className || '');
   }
-  setStatus('Коснись экрана, чтобы начать запись');
-}
 
-/* любое касание экрана NFC запускает запись — это тот самый "жест" */
-$('s-nfc').addEventListener('click',triggerWrite);
-$('s-nfc').addEventListener('touchstart',triggerWrite,{passive:true});
+  // Главная функция записи
+  writeBtn.addEventListener('click', async function() {
+    var data = payloadInput.value.trim();
 
-async function triggerWrite(){
-  if(!nfcArmed||writing)return;
-  if(!('NDEFReader' in window)){
-    setStatus('Web NFC недоступен в этом браузере.','err');return;
-  }
-  writing=true;
-  setStatus('Ожидание метки… Приложи её к телефону.');
+    // 1. Проверка на пустоту
+    if (!data) {
+      showStatus('❌ Введи текст или ссылку!', 'err');
+      return;
+    }
 
-  try{
-    var w=new NDEFReader();
-    await w.write({records:[{recordType:'text',lang:'ru',data:MSG}]});
-    /* успех */
-    if(navigator.vibrate)navigator.vibrate([40,40,120]);
-    $('doneText').textContent=MSG;
-    nfcArmed=false;
-    show('s-done');
-  }catch(err){
-    writing=false;
-    var m='Ошибка: '+(err.message||err.name);
-    if(err.name==='NotAllowedError')m='Нет разрешения NFC. Chrome → ⋮ → Настройки сайта → NFC → Разрешить.';
-    else if(err.name==='NotSupportedError')m='NFC выключен в системе или не поддерживается телефоном.';
-    else if(err.name==='NotReadableError')m='Метка только для чтения или защищена паролем.';
-    else if(err.name==='NetworkError')m='Метку убрали до окончания записи. Коснись снова и держи до конца.';
-    setStatus('❌ '+m,'err');
-    setStatus(st.textContent+'\n(коснись экрана — попробовать снова)','err');
-  }
-}
+    // 2. Проверка поддержки браузера
+    if (!('NDEFReader' in window)) {
+      showStatus('❌ Твой браузер не поддерживает Web NFC.<br>Нужен Google Chrome на Android и HTTPS.', 'err');
+      return;
+    }
 
-$('restart').addEventListener('click',function(){
-  clearAll();
-  $('s-off').classList.remove('collapse');
-  $('bootMsg').classList.remove('show');
-  nfcArmed=false;writing=false;setStatus('');
-  startLoading();
-});
+    // 3. Блокируем кнопку и ждем метку
+    writeBtn.disabled = true;
+    showStatus('⏳ Ожидание метки... Приложи её к верхней части телефона (возле камеры).', 'info');
 
-startLoading();
-})();
+    try {
+      var ndef = new NDEFReader();
+      
+      var record;
+      if (currentType === 'uri') {
+        // Если выбрана ссылка/пакет, пытаемся сделать URI
+        // Если это пакет без схемы (com.inevsi.tums), добавляем android.com:pkg
+        var uri = data;
+        if (!uri.includes('://') && uri.includes('.')) {
+            uri = 'android.com:pkg'; // Специальный формат для запуска приложений Android
+        }
+        record = { recordType: 'url', data: uri }; // В Web NFC url это URI
+      } else {
+        // Обычный текст
+        record = { recordType: 'text', lang: 'ru', data: data };
+      }
+
+      // Запуск записи
+      await ndef.write({ records: [record] });
+
+      // Успех
+      if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
+      showStatus('✅ Успешно записано!<br><br>Данные: <b>' + data + '</b>', 'ok');
+      writeBtn.disabled = false;
+
+    } catch (error) {
+      writeBtn.disabled = false;
+      
+      // Обработка ошибок
+      var errorMsg = '❌ Ошибка: ' + (error.message || error.name);
+      
+      if (error.name === 'NotAllowedError') {
+        errorMsg = '❌ Нет разрешения. Нажми "Разрешить" когда браузер спросит.';
+      } else if (error.name === 'NotSupportedError') {
+        errorMsg = '❌ NFC выключен в настройках телефона или не поддерживается.';
+      } else if (error.name === 'NotReadableError') {
+        errorMsg = '❌ Метка защищена паролем или только для чтения.';
+      } else if (error.name === 'NetworkError') {
+        errorMsg = '❌ Ты убрал метку слишком рано. Держи её 3-5 секунд.';
+      }
+      
+      showStatus(errorMsg, 'err');
+      console.error(error);
+    }
+  });
 </script>
 </body>
 </html>
