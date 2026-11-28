@@ -1,168 +1,597 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>NFC Записыватель</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b1a33">
+<title>Костя Зиновьев — визитка</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <style>
-  :root { color-scheme: dark; }
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  :root {
+    --bg1:#0b1a33; --bg2:#123a63; --bg3:#1e5a8a; --bg4:#0a2540;
+    --ice:#bfe3ff; --frost:#e8f4ff;
+    --accent:#5ec8ff; --accent2:#a0e8ff;
+    --card:rgba(255,255,255,0.09); --border:rgba(200,235,255,0.22);
+    --text:#eef8ff; --muted:#a9c6de;
+    --gold:#ffd76a; --red:#ff5b6e; --green:#5eff9e; --purple:#b98bff;
+  }
   body {
-    margin: 0; padding: 20px; box-sizing: border-box;
-    background: #000; color: #fff; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    min-height: 100vh; text-align: center;
+    min-height:100vh; display:flex; flex-direction:column; align-items:center;
+    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    background:linear-gradient(160deg,var(--bg1),var(--bg2),var(--bg3),var(--bg4));
+    background-size:300% 300%; animation:bg 20s ease infinite;
+    padding:20px 16px 40px; color:var(--text); overflow-x:hidden; position:relative;
   }
-  .container { width: 100%; max-width: 400px; }
-  h1 { font-size: 24px; margin-bottom: 8px; }
-  p { color: #888; font-size: 14px; margin-bottom: 30px; line-height: 1.4; }
-  
-  .input-group { text-align: left; margin-bottom: 20px; }
-  label { display: block; font-size: 13px; color: #aaa; margin-bottom: 8px; font-weight: 500; }
-  input[type="text"] {
-    width: 100%; box-sizing: border-box; padding: 16px; font-size: 16px;
-    background: #1c1c1e; border: 1px solid #333; border-radius: 12px;
-    color: #fff; outline: none; transition: border-color 0.2s;
+  @keyframes bg { 0%,100%{background-position:0% 50%} 50%{background-position:100% 50%} }
+
+  /* Снег */
+  #snow { position:fixed; inset:0; pointer-events:none; z-index:1; overflow:hidden; }
+  .flake {
+    position:absolute; top:-10px; color:#dff2ff; opacity:.85;
+    animation:fall linear infinite; user-select:none; will-change:transform;
+    text-shadow:0 0 6px rgba(160,232,255,.9);
   }
-  input[type="text"]:focus { border-color: #0a84ff; }
-  
-  .radio-group { display: flex; gap: 10px; margin-bottom: 30px; }
-  .radio-btn {
-    flex: 1; padding: 12px; background: #1c1c1e; border: 1px solid #333;
-    border-radius: 10px; cursor: pointer; font-size: 14px; transition: all 0.2s;
+  @keyframes fall {
+    0%   { transform:translateY(-10vh) translateX(0) rotate(0deg); }
+    100% { transform:translateY(110vh) translateX(40px) rotate(360deg); }
   }
-  .radio-btn.active { background: #0a84ff; border-color: #0a84ff; color: #fff; font-weight: 600; }
-  
-  button.write-btn {
-    width: 100%; padding: 18px; font-size: 17px; font-weight: 600;
-    background: #0a84ff; color: #fff; border: none; border-radius: 14px;
-    cursor: pointer; transition: opacity 0.2s;
+
+  /* Гирлянда */
+  #garland {
+    position:relative; width:100%; max-width:440px; height:56px; z-index:3;
+    margin-bottom:6px;
   }
-  button.write-btn:active { opacity: 0.7; }
-  button.write-btn:disabled { background: #333; color: #888; cursor: not-allowed; }
-  
-  #status {
-    margin-top: 25px; padding: 16px; border-radius: 12px;
-    font-size: 15px; line-height: 1.5; word-break: break-word;
-    background: #1c1c1e; display: none;
+  #garland svg { width:100%; height:100%; overflow:visible; }
+  .bulb { transition:opacity .25s; }
+
+  .wrap { width:100%; max-width:440px; position:relative; z-index:2; }
+
+  .card {
+    background:var(--card); border:1px solid var(--border); border-radius:28px;
+    padding:30px 26px 34px; backdrop-filter:blur(22px);
+    box-shadow:0 24px 70px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.15);
+    animation:rise .7s cubic-bezier(.2,.8,.2,1);
   }
-  #status.show { display: block; }
-  .err { color: #ff453a; border: 1px solid rgba(255,69,58,0.3); }
-  .ok { color: #30d158; border: 1px solid rgba(48,209,88,0.3); }
-  .info { color: #0a84ff; border: 1px solid rgba(10,132,255,0.3); }
+  @keyframes rise { from{opacity:0; transform:translateY(28px) scale(.97);} to{opacity:1; transform:none;} }
+
+  /* Таймер до НГ */
+  .countdown {
+    background:linear-gradient(135deg,rgba(94,200,255,.18),rgba(185,139,255,.16));
+    border:1px solid var(--border); border-radius:20px; padding:16px 14px; margin-bottom:22px;
+    text-align:center;
+  }
+  .countdown .ctitle {
+    font-size:12px; text-transform:uppercase; letter-spacing:1.5px;
+    color:var(--accent2); font-weight:800; margin-bottom:12px;
+  }
+  .cgrid { display:flex; gap:8px; justify-content:center; }
+  .cbox {
+    flex:1; background:rgba(0,0,0,.25); border:1px solid var(--border);
+    border-radius:14px; padding:10px 4px; min-width:0;
+  }
+  .cnum {
+    font-size:clamp(22px,7vw,30px); font-weight:900; color:#fff; line-height:1;
+    font-variant-numeric:tabular-nums; text-shadow:0 0 14px rgba(160,232,255,.7);
+  }
+  .clabel { font-size:10px; text-transform:uppercase; letter-spacing:1px; color:var(--muted); margin-top:5px; }
+  .csec { margin-top:10px; font-size:12px; color:var(--muted); }
+
+  .avatar {
+    width:100px; height:100px; margin:0 auto 16px; border-radius:50%;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    display:flex; align-items:center; justify-content:center;
+    font-size:40px; font-weight:800; color:#06213a;
+    box-shadow:0 10px 34px rgba(94,200,255,.55), 0 0 0 4px rgba(255,255,255,.08);
+    position:relative;
+  }
+  .avatar::after {
+    content:"❄"; position:absolute; top:-6px; right:-6px; font-size:20px;
+    animation:spin 6s linear infinite;
+  }
+  @keyframes spin { to{transform:rotate(360deg);} }
+
+  h1 { text-align:center; font-size:26px; font-weight:800; letter-spacing:-.5px; }
+  .nick { text-align:center; font-size:14px; color:var(--accent2); font-weight:700; margin-top:4px; letter-spacing:.5px; }
+  .subtitle { text-align:center; color:var(--muted); font-size:13px; margin:8px 0 24px; }
+
+  .row {
+    display:flex; align-items:center; gap:14px;
+    background:rgba(255,255,255,.06); border:1px solid var(--border);
+    border-radius:16px; padding:13px 15px; margin-bottom:11px;
+    text-decoration:none; color:var(--text); cursor:pointer;
+    transition:transform .15s, background .15s, border-color .15s;
+  }
+  .row:hover, .row:active { background:rgba(255,255,255,.12); border-color:rgba(160,232,255,.65); transform:translateY(-1px); }
+  .icon {
+    width:42px; height:42px; flex-shrink:0; border-radius:12px;
+    display:flex; align-items:center; justify-content:center; font-size:20px;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    color:#06213a;
+  }
+  .info { flex:1; min-width:0; }
+  .label { font-size:10px; text-transform:uppercase; letter-spacing:1.2px; color:var(--muted); margin-bottom:2px; }
+  .value { font-size:15px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+  .section-title {
+    font-size:12px; text-transform:uppercase; letter-spacing:1.5px;
+    color:var(--accent2); font-weight:800; margin:22px 0 12px; display:flex; align-items:center; gap:8px;
+  }
+  .section-title::after { content:""; flex:1; height:1px; background:linear-gradient(90deg,var(--border),transparent); }
+
+  .about {
+    background:rgba(255,255,255,.05); border:1px solid var(--border);
+    border-radius:16px; padding:16px; font-size:14px; line-height:1.65; color:var(--frost);
+    white-space:pre-line;
+  }
+
+  .status {
+    display:flex; align-items:center; gap:10px; margin-top:14px;
+    font-size:13px; color:var(--muted); background:rgba(255,255,255,.05);
+    border:1px dashed var(--border); border-radius:14px; padding:12px 14px;
+  }
+  .dot {
+    width:10px; height:10px; border-radius:50%; background:var(--green); flex-shrink:0;
+    box-shadow:0 0 10px var(--green); animation:pulse 1.8s ease infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:.35;} }
+
+  .actions { display:flex; gap:10px; margin-top:22px; }
+  .btn {
+    flex:1; padding:14px; border:none; border-radius:14px; cursor:pointer;
+    font-size:15px; font-weight:700; font-family:inherit;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    color:#06213a; transition:transform .15s, box-shadow .15s;
+    box-shadow:0 6px 22px rgba(94,200,255,.45);
+  }
+  .btn:active { transform:scale(.97); }
+  .btn.secondary {
+    background:rgba(255,255,255,.08); border:1px solid var(--border);
+    box-shadow:none; color:var(--text);
+  }
+  .footer { text-align:center; margin-top:20px; font-size:12px; color:var(--muted); }
+
+  .toast {
+    position:fixed; bottom:30px; left:50%; transform:translate(-50%,120px);
+    background:#0d2137; color:#fff; padding:12px 22px; border-radius:30px;
+    border:1px solid var(--border); font-size:14px; font-weight:700;
+    opacity:0; transition:all .3s; pointer-events:none; z-index:99; white-space:nowrap;
+  }
+  .toast.show { transform:translate(-50%,0); opacity:1; }
+
+  /* PWA установка */
+  #installBar {
+    position:fixed; left:50%; bottom:20px; transform:translate(-50%,150%);
+    width:calc(100% - 32px); max-width:420px; z-index:100;
+    background:linear-gradient(135deg,#0d2745,#124a75);
+    border:1px solid var(--border); border-radius:18px; padding:14px 16px;
+    display:flex; align-items:center; gap:12px;
+    box-shadow:0 16px 50px rgba(0,0,0,.6); transition:transform .45s cubic-bezier(.2,.8,.2,1);
+  }
+  #installBar.show { transform:translate(-50%,0); }
+  #installBar .txt { flex:1; font-size:13px; line-height:1.35; }
+  #installBar .txt b { color:var(--accent2); }
+  #installBar button {
+    border:none; border-radius:12px; font-family:inherit; font-weight:800;
+    font-size:13px; padding:10px 16px; cursor:pointer;
+  }
+  #installBtn { background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#06213a; }
+  #installClose { background:transparent; color:var(--muted); font-size:18px; padding:4px 8px; }
+
+  /* ---------- ПРАЗДНИК (Новый год) ---------- */
+  #partyOverlay {
+    position:fixed; inset:0; z-index:200; display:none;
+    align-items:center; justify-content:center; padding:20px;
+    background:radial-gradient(circle at 50% 30%, rgba(20,60,120,.92), rgba(3,10,25,.97));
+    backdrop-filter:blur(8px); overflow:hidden;
+  }
+  #partyOverlay.active { display:flex; animation:fadeIn .6s ease; }
+  @keyframes fadeIn { from{opacity:0;} to{opacity:1;} }
+
+  .partyBox {
+    position:relative; z-index:5; text-align:center; max-width:460px;
+    animation:pop .7s cubic-bezier(.2,.9,.3,1.4);
+  }
+  @keyframes pop { from{transform:scale(.6); opacity:0;} to{transform:scale(1); opacity:1;} }
+  .partyBox h2 {
+    font-size:clamp(30px,10vw,52px); font-weight:900; line-height:1.1;
+    background:linear-gradient(135deg,#ffd76a,#ff5b6e,#b98bff,#5ec8ff);
+    background-size:300% 300%; -webkit-background-clip:text; background-clip:text;
+    color:transparent; animation:shimmer 3s linear infinite;
+    text-shadow:0 0 40px rgba(255,215,106,.3);
+  }
+  @keyframes shimmer { 0%,100%{background-position:0% 50%} 50%{background-position:100% 50%} }
+  .partyBox p { margin-top:16px; font-size:16px; color:var(--frost); line-height:1.6; }
+  .partyBox .big { font-size:20px; font-weight:800; color:var(--gold); margin-top:6px; }
+  .partyBox button {
+    margin-top:26px; padding:14px 30px; border:none; border-radius:40px;
+    font-family:inherit; font-size:16px; font-weight:800; cursor:pointer;
+    background:linear-gradient(135deg,var(--gold),#ff9d3d); color:#3a1a00;
+    box-shadow:0 8px 30px rgba(255,190,80,.5);
+    transition:transform .15s;
+  }
+  .partyBox button:active { transform:scale(.95); }
+
+  #confettiCanvas, #fireworksCanvas {
+    position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:3;
+  }
+  #fireworksCanvas { z-index:4; }
+
+  /* Трансляция (видео-фон) */
+  #liveBadge {
+    position:fixed; top:14px; left:50%; transform:translateX(-50%);
+    z-index:6; display:none; align-items:center; gap:8px;
+    background:rgba(0,0,0,.55); border:1px solid rgba(255,255,255,.2);
+    padding:8px 16px; border-radius:30px; font-size:12px; font-weight:800;
+    letter-spacing:1px; text-transform:uppercase;
+  }
+  #partyOverlay.active #liveBadge { display:flex; }
+  #liveBadge .liveDot {
+    width:8px; height:8px; border-radius:50%; background:#ff2e4d;
+    box-shadow:0 0 10px #ff2e4d; animation:pulse 1.2s ease infinite;
+  }
 </style>
 </head>
 <body>
 
-<div class="container">
-  <h1>NFC Записыватель</h1>
-  <p>Введи данные, нажми «Записать» и приложи метку к задней крышке телефона.</p>
+<div id="snow"></div>
 
-  <div class="input-group">
-    <label>Что записать на метку:</label>
-    <input type="text" id="payload" placeholder="Например: com.inevsi.tums или Привет" value="com.inevsi.tums">
+<!-- Гирлянда -->
+<div id="garland">
+  <svg viewBox="0 0 440 56" preserveAspectRatio="none">
+    <path d="M0,10 Q110,52 220,22 T440,10" fill="none" stroke="#3a4f6b" stroke-width="2"/>
+    <g id="bulbs"></g>
+  </svg>
+</div>
+
+<div class="wrap">
+  <div class="card">
+
+    <!-- Таймер до Нового года -->
+    <div class="countdown">
+      <div class="ctitle">❄ До Нового года осталось ❄</div>
+      <div class="cgrid">
+        <div class="cbox"><div class="cnum" id="cdDays">--</div><div class="clabel">дней</div></div>
+        <div class="cbox"><div class="cnum" id="cdHours">--</div><div class="clabel">часов</div></div>
+        <div class="cbox"><div class="cnum" id="cdMin">--</div><div class="clabel">минут</div></div>
+        <div class="cbox"><div class="cnum" id="cdSec">--</div><div class="clabel">секунд</div></div>
+      </div>
+      <div class="csec" id="cdTarget">…</div>
+    </div>
+
+    <div class="avatar">КЗ</div>
+    <h1>Костя Зиновьев</h1>
+    <div class="nick">он же «Костик Мостик» ❄</div>
+    <div class="subtitle">Личная визитка · зимняя версия</div>
+
+    <a class="row" href="tel:+79959461722">
+      <div class="icon">📞</div>
+      <div class="info"><div class="label">Телефон</div><div class="value">+7 995 946-17-22</div></div>
+    </a>
+
+    <div class="row" onclick="copyText('+79959461722')">
+      <div class="icon">📱</div>
+      <div class="info"><div class="label">Оператор</div><div class="value">Йота (Yota)</div></div>
+    </div>
+
+    <div class="section-title">Обо мне</div>
+    <div class="about">Моя кличка Костик мостик мне нравится играть в роблокс плейс срено гололовый наследие игра моего детства я не против поиграть но учтите я могу быть занет программированием пока</div>
+
+    <div class="status">
+      <span class="dot"></span>
+      <span>Не против поиграть — но могу быть занят программированием. Пишите заранее!</span>
+    </div>
+
+    <div class="actions">
+      <button class="btn" onclick="location.href='tel:+79959461722'">Позвонить</button>
+      <button class="btn secondary" onclick="copyText('+79959461722')">Копировать</button>
+    </div>
+
+    <div class="footer">Приложите метку — и визитка откроется ❄</div>
   </div>
+</div>
 
-  <label>Тип данных:</label>
-  <div class="radio-group">
-    <div class="radio-btn active" data-type="text">Обычный текст</div>
-    <div class="radio-btn" data-type="uri">Ссылка / Пакет</div>
+<!-- Праздничный оверлей -->
+<div id="partyOverlay">
+  <div id="liveBadge"><span class="liveDot"></span> Прямая трансляция праздника</div>
+  <canvas id="confettiCanvas"></canvas>
+  <canvas id="fireworksCanvas"></canvas>
+  <div class="partyBox">
+    <h2>С Новым годом!</h2>
+    <p class="big">🎉 Новый год наступил! 🎉</p>
+    <p>Пусть год будет ярким, снежным и счастливым.<br>Костя Зиновьев (Костик Мостик) поздравляет всех!</p>
+    <button id="partyClose">С Новым годом! ❄</button>
   </div>
+</div>
 
-  <button class="write-btn" id="writeBtn">Записать на метку</button>
-  <div id="status"></div>
+<div class="toast" id="toast">Скопировано ✓</div>
+
+<div id="installBar">
+  <div class="txt">Установить <b>визитку</b> как приложение?</div>
+  <button id="installBtn">Установить</button>
+  <button id="installClose" aria-label="Закрыть">✕</button>
 </div>
 
 <script>
-  var currentType = 'text';
-  var writeBtn = document.getElementById('writeBtn');
-  var statusDiv = document.getElementById('status');
-  var payloadInput = document.getElementById('payload');
+  /* ---------- Снег ---------- */
+  (function makeSnow(){
+    const box = document.getElementById('snow');
+    const count = window.innerWidth < 600 ? 40 : 70;
+    const chars = ['❄','❅','❆','•','*'];
+    for (let i=0; i<count; i++){
+      const f = document.createElement('div');
+      f.className = 'flake';
+      f.textContent = chars[Math.floor(Math.random()*chars.length)];
+      f.style.left = Math.random()*100 + 'vw';
+      const size = 8 + Math.random()*16;
+      f.style.fontSize = size + 'px';
+      f.style.opacity = (0.3 + Math.random()*0.6).toFixed(2);
+      const dur = 6 + Math.random()*10;
+      f.style.animationDuration = dur + 's';
+      f.style.animationDelay = (-Math.random()*dur) + 's';
+      box.appendChild(f);
+    }
+  })();
 
-  // Переключатель типа данных
-  document.querySelectorAll('.radio-btn').forEach(function(btn) {
-    btn.addEventListener('click', function() {
-      document.querySelectorAll('.radio-btn').forEach(function(b) { b.classList.remove('active'); });
-      btn.classList.add('active');
-      currentType = btn.getAttribute('data-type');
-      
-      if (currentType === 'uri') {
-        payloadInput.placeholder = 'https://... или com.package.name';
-      } else {
-        payloadInput.placeholder = 'Любой текст...';
-      }
-    });
-  });
+  /* ---------- Гирлянда ---------- */
+  (function makeGarland(){
+    const colors = ['#ff5b6e','#ffd76a','#5eff9e','#5ec8ff','#b98bff','#ff9d3d'];
+    const bulbs = document.getElementById('bulbs');
+    const total = 16;
+    const path = document.querySelector('#garland path');
+    const len = path.getTotalLength();
+    for (let i=0; i<total; i++){
+      const t = i/(total-1);
+      const pt = path.getPointAtLength(t*len);
+      const c = colors[i % colors.length];
+      const g = document.createElementNS('http://www.w3.org/2000/svg','circle');
+      g.setAttribute('cx', pt.x);
+      g.setAttribute('cy', pt.y + 6);
+      g.setAttribute('r', 5);
+      g.setAttribute('fill', c);
+      g.setAttribute('class','bulb');
+      g.style.filter = `drop-shadow(0 0 6px ${c})`;
+      g.style.animation = `twinkle ${1.2 + Math.random()*1.5}s ease-in-out ${Math.random()*2}s infinite`;
+      bulbs.appendChild(g);
+    }
+    const style = document.createElement('style');
+    style.textContent = `@keyframes twinkle { 0%,100%{opacity:1;} 50%{opacity:.35;} }`;
+    document.head.appendChild(style);
+  })();
 
-  function showStatus(msg, className) {
-    statusDiv.innerHTML = msg;
-    statusDiv.className = 'show ' + (className || '');
+  /* ---------- Копирование ---------- */
+  function copyText(text){
+    const show = () => {
+      const t = document.getElementById('toast');
+      t.classList.add('show');
+      clearTimeout(window._tt);
+      window._tt = setTimeout(()=>t.classList.remove('show'), 1800);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(show).catch(()=>fallback(text,show));
+    } else fallback(text,show);
+  }
+  function fallback(text, cb){
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); cb(); } catch(e){ alert('Не удалось скопировать'); }
+    document.body.removeChild(ta);
   }
 
-  // Главная функция записи
-  writeBtn.addEventListener('click', async function() {
-    var data = payloadInput.value.trim();
+  /* ---------- Обратный отсчёт до Нового года ---------- */
+  function getNextNewYear(){
+    const now = new Date();
+    let y = now.getFullYear();
+    let target = new Date(y, 0, 1, 0, 0, 0); // 1 января текущего года
+    if (now >= target) target = new Date(y + 1, 0, 1, 0, 0, 0);
+    return target;
+  }
+  const targetNY = getNextNewYear();
+  document.getElementById('cdTarget').textContent =
+    'До ' + targetNY.toLocaleDateString('ru-RU', {day:'numeric', month:'long', year:'numeric'}) + ' 🎄';
 
-    // 1. Проверка на пустоту
-    if (!data) {
-      showStatus('❌ Введи текст или ссылку!', 'err');
+  function pad(n){ return String(n).padStart(2,'0'); }
+
+  function tick(){
+    const now = new Date();
+    let diff = targetNY - now;
+    if (diff <= 0){
+      // Новый год наступил
+      startParty();
+      document.getElementById('cdDays').textContent = '00';
+      document.getElementById('cdHours').textContent = '00';
+      document.getElementById('cdMin').textContent = '00';
+      document.getElementById('cdSec').textContent = '00';
       return;
     }
+    const d = Math.floor(diff / 86400000);
+    const h = Math.floor(diff % 86400000 / 3600000);
+    const m = Math.floor(diff % 3600000 / 60000);
+    const s = Math.floor(diff % 60000 / 1000);
+    document.getElementById('cdDays').textContent = pad(d);
+    document.getElementById('cdHours').textContent = pad(h);
+    document.getElementById('cdMin').textContent = pad(m);
+    document.getElementById('cdSec').textContent = pad(s);
+  }
+  tick();
+  setInterval(tick, 1000);
 
-    // 2. Проверка поддержки браузера
-    if (!('NDEFReader' in window)) {
-      showStatus('❌ Твой браузер не поддерживает Web NFC.<br>Нужен Google Chrome на Android и HTTPS.', 'err');
-      return;
+  /* ---------- ПРАЗДНИК ---------- */
+  let partyStarted = false;
+
+  function startParty(){
+    if (partyStarted) return;
+    partyStarted = true;
+
+    const ov = document.getElementById('partyOverlay');
+    ov.classList.add('active');
+
+    // усиливаем снег
+    const snowBox = document.getElementById('snow');
+    const extra = 40;
+    for (let i=0; i<extra; i++){
+      const f = document.createElement('div');
+      f.className = 'flake';
+      f.textContent = ['❄','❅','❆','✨','⭐'][Math.floor(Math.random()*5)];
+      f.style.left = Math.random()*100 + 'vw';
+      f.style.fontSize = (12 + Math.random()*22) + 'px';
+      f.style.opacity = (0.5 + Math.random()*0.5).toFixed(2);
+      const dur = 4 + Math.random()*7;
+      f.style.animationDuration = dur + 's';
+      f.style.animationDelay = (-Math.random()*dur) + 's';
+      snowBox.appendChild(f);
     }
 
-    // 3. Блокируем кнопку и ждем метку
-    writeBtn.disabled = true;
-    showStatus('⏳ Ожидание метки... Приложи её к верхней части телефона (возле камеры).', 'info');
+    runFireworks();
+    runConfetti();
+  }
 
-    try {
-      var ndef = new NDEFReader();
-      
-      var record;
-      if (currentType === 'uri') {
-        // Если выбрана ссылка/пакет, пытаемся сделать URI
-        // Если это пакет без схемы (com.inevsi.tums), добавляем android.com:pkg
-        var uri = data;
-        if (!uri.includes('://') && uri.includes('.')) {
-            uri = 'android.com:pkg'; // Специальный формат для запуска приложений Android
-        }
-        record = { recordType: 'url', data: uri }; // В Web NFC url это URI
-      } else {
-        // Обычный текст
-        record = { recordType: 'text', lang: 'ru', data: data };
-      }
-
-      // Запуск записи
-      await ndef.write({ records: [record] });
-
-      // Успех
-      if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
-      showStatus('✅ Успешно записано!<br><br>Данные: <b>' + data + '</b>', 'ok');
-      writeBtn.disabled = false;
-
-    } catch (error) {
-      writeBtn.disabled = false;
-      
-      // Обработка ошибок
-      var errorMsg = '❌ Ошибка: ' + (error.message || error.name);
-      
-      if (error.name === 'NotAllowedError') {
-        errorMsg = '❌ Нет разрешения. Нажми "Разрешить" когда браузер спросит.';
-      } else if (error.name === 'NotSupportedError') {
-        errorMsg = '❌ NFC выключен в настройках телефона или не поддерживается.';
-      } else if (error.name === 'NotReadableError') {
-        errorMsg = '❌ Метка защищена паролем или только для чтения.';
-      } else if (error.name === 'NetworkError') {
-        errorMsg = '❌ Ты убрал метку слишком рано. Держи её 3-5 секунд.';
-      }
-      
-      showStatus(errorMsg, 'err');
-      console.error(error);
-    }
+  document.getElementById('partyClose').addEventListener('click', () => {
+    document.getElementById('partyOverlay').classList.remove('active');
   });
+
+  /* Конфетти */
+  function runConfetti(){
+    const canvas = document.getElementById('confettiCanvas');
+    const ctx = canvas.getContext('2d');
+    let W, H;
+    function resize(){ W = canvas.width = innerWidth; H = canvas.height = innerHeight; }
+    resize();
+    addEventListener('resize', resize);
+
+    const colors = ['#ff5b6e','#ffd76a','#5eff9e','#5ec8ff','#b98bff','#ff9d3d'];
+    const pieces = [];
+    for (let i=0; i<140; i++){
+      pieces.push({
+        x: Math.random()*W,
+        y: Math.random()*-H,
+        w: 6 + Math.random()*8,
+        h: 8 + Math.random()*10,
+        color: colors[Math.floor(Math.random()*colors.length)],
+        vy: 2 + Math.random()*4,
+        vx: -1.5 + Math.random()*3,
+        rot: Math.random()*Math.PI*2,
+        vr: -0.1 + Math.random()*0.2
+      });
+    }
+    function loop(){
+      ctx.clearRect(0,0,W,H);
+      pieces.forEach(p => {
+        p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+        if (p.y > H + 20){ p.y = -20; p.x = Math.random()*W; }
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+        ctx.restore();
+      });
+      requestAnimationFrame(loop);
+    }
+    loop();
+  }
+
+  /* Салют */
+  function runFireworks(){
+    const canvas = document.getElementById('fireworksCanvas');
+    const ctx = canvas.getContext('2d');
+    let W, H;
+    function resize(){ W = canvas.width = innerWidth; H = canvas.height = innerHeight; }
+    resize();
+    addEventListener('resize', resize);
+
+    const colors = ['#ff5b6e','#ffd76a','#5eff9e','#5ec8ff','#b98bff','#ff9d3d','#ffffff'];
+    let particles = [];
+
+    function boom(x, y){
+      const color = colors[Math.floor(Math.random()*colors.length)];
+      const n = 40 + Math.random()*40;
+      for (let i=0; i<n; i++){
+        const ang = (Math.PI*2) * (i/n) + Math.random()*0.3;
+        const spd = 1.5 + Math.random()*4;
+        particles.push({
+          x, y,
+          vx: Math.cos(ang)*spd,
+          vy: Math.sin(ang)*spd,
+          life: 1,
+          color,
+          size: 2 + Math.random()*2
+        });
+      }
+    }
+
+    function loop(){
+      ctx.fillStyle = 'rgba(0,0,0,0.18)';
+      ctx.fillRect(0,0,W,H);
+      particles.forEach(p => {
+        p.x += p.vx; p.y += p.vy;
+        p.vy += 0.03;
+        p.vx *= 0.99; p.vy *= 0.99;
+        p.life -= 0.012;
+        ctx.globalAlpha = Math.max(p.life, 0);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI*2);
+        ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+      particles = particles.filter(p => p.life > 0);
+
+      // Автоматические залпы, пока открыт праздник
+      if (Math.random() < 0.04){
+        boom(Math.random()*W, Math.random()*H*0.6);
+      }
+      if (document.getElementById('partyOverlay').classList.contains('active')){
+        requestAnimationFrame(loop);
+      }
+    }
+    // стартовые залпы
+    for (let i=0; i<5; i++){
+      setTimeout(()=>boom(Math.random()*W, Math.random()*H*0.6), i*350);
+    }
+    loop();
+  }
+
+  /* ---------- PWA ---------- */
+  if ('serviceWorker' in navigator){
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js').catch(()=>{});
+    });
+  }
+
+  const bar = document.getElementById('installBar');
+  const installBtn = document.getElementById('installBtn');
+  const installClose = document.getElementById('installClose');
+  let deferredPrompt = null;
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    setTimeout(()=>bar.classList.add('show'), 1200);
+  });
+
+  installBtn.addEventListener('click', async () => {
+    bar.classList.remove('show');
+    if (!deferredPrompt){
+      alert('Откройте меню браузера → «Установить приложение» или «Добавить на главный экран».');
+      return;
+    }
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    deferredPrompt = null;
+  });
+
+  installClose.addEventListener('click', () => bar.classList.remove('show'));
+
+  window.addEventListener('appinstalled', () => bar.classList.remove('show'));
+
+  if (window.matchMedia('(display-mode: standalone)').matches){
+    bar.style.display = 'none';
+  }
 </script>
 </body>
 </html>
