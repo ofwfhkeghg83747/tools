@@ -2,596 +2,490 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#0b1a33">
-<title>Костя Зиновьев — визитка</title>
-<link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MacBook · GTA VI · Disc Error · Desktop</title>
 <style>
-  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  :root {
-    --bg1:#0b1a33; --bg2:#123a63; --bg3:#1e5a8a; --bg4:#0a2540;
-    --ice:#bfe3ff; --frost:#e8f4ff;
-    --accent:#5ec8ff; --accent2:#a0e8ff;
-    --card:rgba(255,255,255,0.09); --border:rgba(200,235,255,0.22);
-    --text:#eef8ff; --muted:#a9c6de;
-    --gold:#ffd76a; --red:#ff5b6e; --green:#5eff9e; --purple:#b98bff;
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body {
+    height:100%; width:100%;
+    background:#000; overflow:hidden;
+    font-family: -apple-system, "SF Pro Display", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    user-select:none; cursor:default;
   }
-  body {
-    min-height:100vh; display:flex; flex-direction:column; align-items:center;
-    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
-    background:linear-gradient(160deg,var(--bg1),var(--bg2),var(--bg3),var(--bg4));
-    background-size:300% 300%; animation:bg 20s ease infinite;
-    padding:20px 16px 40px; color:var(--text); overflow-x:hidden; position:relative;
+  .screen {
+    position:relative; width:100vw; height:100vh;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    background:radial-gradient(ellipse at 50% 45%, #0a0a0a 0%, #000 80%);
+    transition: background 0.6s ease, opacity 0.3s ease;
+    overflow:hidden;
   }
-  @keyframes bg { 0%,100%{background-position:0% 50%} 50%{background-position:100% 50%} }
+  /* ---------- ЯБЛОКО ---------- */
+  .apple {
+    width:96px; height:96px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23f5f5f7'%3E%3Cpath d='M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z'/%3E%3C/svg%3E");
+    background-size:contain; background-repeat:no-repeat; background-position:center;
+    filter:drop-shadow(0 0 12px rgba(245,245,247,0.12));
+    opacity:0; transition:opacity 0.8s ease, transform 0.8s ease;
+    transform:scale(0.96); flex-shrink:0; z-index:10;
+  }
+  .apple.visible { opacity:1; transform:scale(1); }
+  .apple.pulse { animation: pulse 3.2s ease-in-out infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.65} }
 
-  /* Снег */
-  #snow { position:fixed; inset:0; pointer-events:none; z-index:1; overflow:hidden; }
-  .flake {
-    position:absolute; top:-10px; color:#dff2ff; opacity:.85;
-    animation:fall linear infinite; user-select:none; will-change:transform;
-    text-shadow:0 0 6px rgba(160,232,255,.9);
+  .boot-label {
+    margin-top:28px; font-size:15px; font-weight:400; letter-spacing:0.3px;
+    color:#e8e8ed; opacity:0; transition:opacity 0.6s ease, transform 0.6s ease;
+    transform:translateY(6px); white-space:nowrap; z-index:9;
   }
-  @keyframes fall {
-    0%   { transform:translateY(-10vh) translateX(0) rotate(0deg); }
-    100% { transform:translateY(110vh) translateX(40px) rotate(360deg); }
-  }
-
-  /* Гирлянда */
-  #garland {
-    position:relative; width:100%; max-width:440px; height:56px; z-index:3;
-    margin-bottom:6px;
-  }
-  #garland svg { width:100%; height:100%; overflow:visible; }
-  .bulb { transition:opacity .25s; }
-
-  .wrap { width:100%; max-width:440px; position:relative; z-index:2; }
-
-  .card {
-    background:var(--card); border:1px solid var(--border); border-radius:28px;
-    padding:30px 26px 34px; backdrop-filter:blur(22px);
-    box-shadow:0 24px 70px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.15);
-    animation:rise .7s cubic-bezier(.2,.8,.2,1);
-  }
-  @keyframes rise { from{opacity:0; transform:translateY(28px) scale(.97);} to{opacity:1; transform:none;} }
-
-  /* Таймер до НГ */
-  .countdown {
-    background:linear-gradient(135deg,rgba(94,200,255,.18),rgba(185,139,255,.16));
-    border:1px solid var(--border); border-radius:20px; padding:16px 14px; margin-bottom:22px;
-    text-align:center;
-  }
-  .countdown .ctitle {
-    font-size:12px; text-transform:uppercase; letter-spacing:1.5px;
-    color:var(--accent2); font-weight:800; margin-bottom:12px;
-  }
-  .cgrid { display:flex; gap:8px; justify-content:center; }
-  .cbox {
-    flex:1; background:rgba(0,0,0,.25); border:1px solid var(--border);
-    border-radius:14px; padding:10px 4px; min-width:0;
-  }
-  .cnum {
-    font-size:clamp(22px,7vw,30px); font-weight:900; color:#fff; line-height:1;
-    font-variant-numeric:tabular-nums; text-shadow:0 0 14px rgba(160,232,255,.7);
-  }
-  .clabel { font-size:10px; text-transform:uppercase; letter-spacing:1px; color:var(--muted); margin-top:5px; }
-  .csec { margin-top:10px; font-size:12px; color:var(--muted); }
-
-  .avatar {
-    width:100px; height:100px; margin:0 auto 16px; border-radius:50%;
-    background:linear-gradient(135deg,var(--accent),var(--accent2));
-    display:flex; align-items:center; justify-content:center;
-    font-size:40px; font-weight:800; color:#06213a;
-    box-shadow:0 10px 34px rgba(94,200,255,.55), 0 0 0 4px rgba(255,255,255,.08);
-    position:relative;
-  }
-  .avatar::after {
-    content:"❄"; position:absolute; top:-6px; right:-6px; font-size:20px;
-    animation:spin 6s linear infinite;
-  }
-  @keyframes spin { to{transform:rotate(360deg);} }
-
-  h1 { text-align:center; font-size:26px; font-weight:800; letter-spacing:-.5px; }
-  .nick { text-align:center; font-size:14px; color:var(--accent2); font-weight:700; margin-top:4px; letter-spacing:.5px; }
-  .subtitle { text-align:center; color:var(--muted); font-size:13px; margin:8px 0 24px; }
-
-  .row {
-    display:flex; align-items:center; gap:14px;
-    background:rgba(255,255,255,.06); border:1px solid var(--border);
-    border-radius:16px; padding:13px 15px; margin-bottom:11px;
-    text-decoration:none; color:var(--text); cursor:pointer;
-    transition:transform .15s, background .15s, border-color .15s;
-  }
-  .row:hover, .row:active { background:rgba(255,255,255,.12); border-color:rgba(160,232,255,.65); transform:translateY(-1px); }
-  .icon {
-    width:42px; height:42px; flex-shrink:0; border-radius:12px;
-    display:flex; align-items:center; justify-content:center; font-size:20px;
-    background:linear-gradient(135deg,var(--accent),var(--accent2));
-    color:#06213a;
-  }
-  .info { flex:1; min-width:0; }
-  .label { font-size:10px; text-transform:uppercase; letter-spacing:1.2px; color:var(--muted); margin-bottom:2px; }
-  .value { font-size:15px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-
-  .section-title {
-    font-size:12px; text-transform:uppercase; letter-spacing:1.5px;
-    color:var(--accent2); font-weight:800; margin:22px 0 12px; display:flex; align-items:center; gap:8px;
-  }
-  .section-title::after { content:""; flex:1; height:1px; background:linear-gradient(90deg,var(--border),transparent); }
-
-  .about {
-    background:rgba(255,255,255,.05); border:1px solid var(--border);
-    border-radius:16px; padding:16px; font-size:14px; line-height:1.65; color:var(--frost);
-    white-space:pre-line;
-  }
+  .boot-label.visible { opacity:0.85; transform:translateY(0); }
 
   .status {
-    display:flex; align-items:center; gap:10px; margin-top:14px;
-    font-size:13px; color:var(--muted); background:rgba(255,255,255,.05);
-    border:1px dashed var(--border); border-radius:14px; padding:12px 14px;
+    margin-top:22px; display:flex; flex-direction:column; align-items:center;
+    gap:14px; opacity:0; transition:opacity 0.45s ease; min-height:90px;
+    z-index:9; text-align:center; max-width:90vw;
   }
-  .dot {
-    width:10px; height:10px; border-radius:50%; background:var(--green); flex-shrink:0;
-    box-shadow:0 0 10px var(--green); animation:pulse 1.8s ease infinite;
-  }
-  @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:.35;} }
+  .status.visible { opacity:1; }
+  .error-title { color:#ff6b6b; font-size:17px; font-weight:500; }
+  .server-title { color:#ffa07a; font-size:16px; font-weight:500; }
+  .sub-text { color:#98989d; font-size:13px; margin-top:2px; }
 
-  .actions { display:flex; gap:10px; margin-top:22px; }
-  .btn {
-    flex:1; padding:14px; border:none; border-radius:14px; cursor:pointer;
-    font-size:15px; font-weight:700; font-family:inherit;
-    background:linear-gradient(135deg,var(--accent),var(--accent2));
-    color:#06213a; transition:transform .15s, box-shadow .15s;
-    box-shadow:0 6px 22px rgba(94,200,255,.45);
+  .progress-track {
+    width:220px; height:3px; background:rgba(255,255,255,0.15);
+    border-radius:2px; overflow:hidden; margin-top:6px; display:none;
   }
-  .btn:active { transform:scale(.97); }
-  .btn.secondary {
-    background:rgba(255,255,255,.08); border:1px solid var(--border);
-    box-shadow:none; color:var(--text);
+  .progress-fill {
+    height:100%; width:0%; background:#f5f5f7; border-radius:2px;
+    transition:width 0.08s linear;
   }
-  .footer { text-align:center; margin-top:20px; font-size:12px; color:var(--muted); }
 
-  .toast {
-    position:fixed; bottom:30px; left:50%; transform:translate(-50%,120px);
-    background:#0d2137; color:#fff; padding:12px 22px; border-radius:30px;
-    border:1px solid var(--border); font-size:14px; font-weight:700;
-    opacity:0; transition:all .3s; pointer-events:none; z-index:99; white-space:nowrap;
+  /* ---------- МЕНЮ GTA VI ---------- */
+  .gta-menu {
+    position:absolute; inset:0; width:100%; height:100%;
+    background: linear-gradient(180deg, #1a0b1f 0%, #4a1a4a 30%, #b44a7a 65%, #1a0a1f 100%);
+    opacity:0; pointer-events:none; transition:opacity 1.2s ease;
+    display:flex; flex-direction:column; justify-content:space-between;
+    padding:6vh 5vw; z-index:100;
   }
-  .toast.show { transform:translate(-50%,0); opacity:1; }
+  .gta-menu.visible { opacity:1; pointer-events:auto; }
 
-  /* PWA установка */
-  #installBar {
-    position:fixed; left:50%; bottom:20px; transform:translate(-50%,150%);
-    width:calc(100% - 32px); max-width:420px; z-index:100;
-    background:linear-gradient(135deg,#0d2745,#124a75);
-    border:1px solid var(--border); border-radius:18px; padding:14px 16px;
-    display:flex; align-items:center; gap:12px;
-    box-shadow:0 16px 50px rgba(0,0,0,.6); transition:transform .45s cubic-bezier(.2,.8,.2,1);
+  .gta-bg {
+    position:absolute; inset:0; z-index:0;
+    background:
+      radial-gradient(ellipse at 70% 60%, rgba(255,180,200,0.25) 0%, transparent 55%),
+      radial-gradient(ellipse at 25% 70%, rgba(255,100,180,0.2) 0%, transparent 50%),
+      repeating-linear-gradient(90deg, transparent 0 120px, rgba(255,255,255,0.03) 120px 122px),
+      linear-gradient(180deg, transparent 55%, rgba(10,5,15,0.9) 100%);
   }
-  #installBar.show { transform:translate(-50%,0); }
-  #installBar .txt { flex:1; font-size:13px; line-height:1.35; }
-  #installBar .txt b { color:var(--accent2); }
-  #installBar button {
-    border:none; border-radius:12px; font-family:inherit; font-weight:800;
-    font-size:13px; padding:10px 16px; cursor:pointer;
+  .gta-bg::after {
+    content:''; position:absolute; bottom:22%; left:0; right:0; height:38%;
+    background: repeating-linear-gradient(90deg,
+      #1a1020 0 18px, #2a1a2f 18px 26px, #0f0815 26px 42px, #221225 42px 58px, #140a1a 58px 74px);
+    mask-image: linear-gradient(180deg, transparent 0%, black 20%, black 100%);
+    -webkit-mask-image: linear-gradient(180deg, transparent 0%, black 20%, black 100%);
+    opacity:0.85;
   }
-  #installBtn { background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#06213a; }
-  #installClose { background:transparent; color:var(--muted); font-size:18px; padding:4px 8px; }
+  .gta-bg::before {
+    content:''; position:absolute; bottom:0; left:0; right:0; height:32%;
+    background: linear-gradient(180deg, rgba(80,30,60,0.4) 0%, rgba(20,10,25,0.9) 100%);
+    box-shadow: inset 0 40px 60px -20px rgba(255,150,200,0.25);
+  }
 
-  /* ---------- ПРАЗДНИК (Новый год) ---------- */
-  #partyOverlay {
-    position:fixed; inset:0; z-index:200; display:none;
-    align-items:center; justify-content:center; padding:20px;
-    background:radial-gradient(circle at 50% 30%, rgba(20,60,120,.92), rgba(3,10,25,.97));
-    backdrop-filter:blur(8px); overflow:hidden;
+  .gta-top {
+    display:flex; justify-content:flex-end; font-size:11px;
+    color:rgba(255,255,255,0.65); z-index:2; letter-spacing:0.5px;
   }
-  #partyOverlay.active { display:flex; animation:fadeIn .6s ease; }
-  @keyframes fadeIn { from{opacity:0;} to{opacity:1;} }
+  .gta-top span { background:rgba(0,0,0,0.25); padding:4px 10px; border-radius:2px; }
 
-  .partyBox {
-    position:relative; z-index:5; text-align:center; max-width:460px;
-    animation:pop .7s cubic-bezier(.2,.9,.3,1.4);
+  .gta-logo {
+    z-index:2; margin-top:auto; margin-bottom:auto;
+    display:flex; flex-direction:column; align-items:flex-start;
+    font-family: "Arial Black", Impact, sans-serif; line-height:0.82;
+    color:#f0e6f0; text-shadow:0 4px 18px rgba(255,120,200,0.35);
   }
-  @keyframes pop { from{transform:scale(.6); opacity:0;} to{transform:scale(1); opacity:1;} }
-  .partyBox h2 {
-    font-size:clamp(30px,10vw,52px); font-weight:900; line-height:1.1;
-    background:linear-gradient(135deg,#ffd76a,#ff5b6e,#b98bff,#5ec8ff);
-    background-size:300% 300%; -webkit-background-clip:text; background-clip:text;
-    color:transparent; animation:shimmer 3s linear infinite;
-    text-shadow:0 0 40px rgba(255,215,106,.3);
+  .gta-logo .row1 { font-size:clamp(28px, 5vw, 58px); font-weight:900; letter-spacing:-1px; }
+  .gta-logo .row2 { font-size:clamp(24px, 4.4vw, 50px); font-weight:900; letter-spacing:-1px; }
+  .gta-logo .row3 { display:flex; align-items:flex-end; gap:6px; }
+  .gta-logo .auto { font-size:clamp(24px, 4.4vw, 50px); font-weight:900; letter-spacing:-1px; }
+  .gta-logo .vi {
+    font-size:clamp(42px, 7.5vw, 92px); font-weight:900; font-style:italic;
+    background: linear-gradient(120deg, #ff4fa3 0%, #b06bff 45%, #ff9ecf 100%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    text-shadow:0 0 28px rgba(255,80,180,0.55); line-height:0.7;
+    transform:skewX(-6deg);
   }
-  @keyframes shimmer { 0%,100%{background-position:0% 50%} 50%{background-position:100% 50%} }
-  .partyBox p { margin-top:16px; font-size:16px; color:var(--frost); line-height:1.6; }
-  .partyBox .big { font-size:20px; font-weight:800; color:var(--gold); margin-top:6px; }
-  .partyBox button {
-    margin-top:26px; padding:14px 30px; border:none; border-radius:40px;
-    font-family:inherit; font-size:16px; font-weight:800; cursor:pointer;
-    background:linear-gradient(135deg,var(--gold),#ff9d3d); color:#3a1a00;
-    box-shadow:0 8px 30px rgba(255,190,80,.5);
-    transition:transform .15s;
-  }
-  .partyBox button:active { transform:scale(.95); }
 
-  #confettiCanvas, #fireworksCanvas {
-    position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:3;
+  .gta-nav {
+    z-index:2; display:flex; flex-direction:column; gap:10px;
+    margin-top:auto; margin-bottom:10vh; width:max-content;
   }
-  #fireworksCanvas { z-index:4; }
+  .gta-btn {
+    font-size:14px; font-weight:600; letter-spacing:1.4px;
+    color:#fff; text-transform:uppercase; background:transparent; border:none;
+    padding:9px 26px 9px 18px; text-align:left; cursor:pointer;
+    border-left:3px solid transparent; transition:all 0.2s ease;
+    font-family: inherit; width:max-content;
+  }
+  .gta-btn:hover, .gta-btn:focus {
+    background:linear-gradient(90deg, rgba(255,80,170,0.85) 0%, rgba(180,80,255,0.25) 100%);
+    border-left-color:#ff8ac0; outline:none; padding-left:24px;
+  }
+  .gta-btn:active { transform:scale(0.98); }
+  .gta-btn[disabled] { opacity:0.4; cursor:default; }
 
-  /* Трансляция (видео-фон) */
-  #liveBadge {
-    position:fixed; top:14px; left:50%; transform:translateX(-50%);
-    z-index:6; display:none; align-items:center; gap:8px;
-    background:rgba(0,0,0,.55); border:1px solid rgba(255,255,255,.2);
-    padding:8px 16px; border-radius:30px; font-size:12px; font-weight:800;
-    letter-spacing:1px; text-transform:uppercase;
+  /* ---------- ЭКРАН ДИСКА ---------- */
+  .disk-screen {
+    position:absolute; inset:0; z-index:300;
+    background:#0a0a0a; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; gap:26px;
+    opacity:0; pointer-events:none; transition:opacity 0.12s ease;
   }
-  #partyOverlay.active #liveBadge { display:flex; }
-  #liveBadge .liveDot {
-    width:8px; height:8px; border-radius:50%; background:#ff2e4d;
-    box-shadow:0 0 10px #ff2e4d; animation:pulse 1.2s ease infinite;
+  .disk-screen.visible { opacity:1; pointer-events:auto; }
+
+  .disk-icon {
+    width:120px; height:120px; position:relative;
+    filter:drop-shadow(0 0 20px rgba(255,180,80,0.35));
+    animation: diskGlitch 0.9s infinite steps(2);
   }
+  @keyframes diskGlitch {
+    0% { transform:translate(0,0) rotate(0deg); }
+    25% { transform:translate(-2px,1px) rotate(-1deg); }
+    50% { transform:translate(2px,-1px) rotate(1deg); }
+    75% { transform:translate(-1px,2px) rotate(-0.5deg); }
+    100% { transform:translate(1px,-2px) rotate(0.5deg); }
+  }
+  .disk-icon svg { width:100%; height:100%; }
+
+  .disk-title {
+    color:#ff9f4a; font-size:22px; font-weight:600;
+    letter-spacing:2px; text-transform:uppercase;
+    text-shadow:0 0 18px rgba(255,140,60,0.65);
+    animation: flicker 2.4s infinite;
+  }
+  @keyframes flicker {
+    0%,100%{opacity:1} 48%{opacity:0.85} 50%{opacity:1} 52%{opacity:0.9} 54%{opacity:1}
+  }
+  .disk-sub {
+    color:#c0b0a0; font-size:14px; letter-spacing:0.5px;
+    text-align:center; max-width:80vw;
+  }
+
+  /* ---------- РАБОЧИЙ СТОЛ macOS ---------- */
+  .desktop {
+    position:absolute; inset:0; z-index:400;
+    background:
+      radial-gradient(ellipse at 30% 20%, rgba(80,120,200,0.35) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 80%, rgba(180,80,140,0.3) 0%, transparent 50%),
+      linear-gradient(135deg, #1a2a4a 0%, #2a1a3a 50%, #3a1a2a 100%);
+    opacity:0; pointer-events:none; transition:opacity 0.8s ease;
+    display:flex; flex-direction:column;
+  }
+  .desktop.visible { opacity:1; pointer-events:auto; }
+
+  /* Верхняя панель macOS */
+  .menu-bar {
+    height:24px; background:rgba(20,20,25,0.55);
+    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    display:flex; align-items:center; justify-content:space-between;
+    padding:0 12px; font-size:12px; color:#e8e8ed; font-weight:500;
+    border-bottom:1px solid rgba(255,255,255,0.08);
+  }
+  .menu-bar .left, .menu-bar .right { display:flex; gap:14px; align-items:center; }
+  .menu-bar .apple-mini {
+    width:14px; height:14px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23e8e8ed'%3E%3Cpath d='M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z'/%3E%3C/svg%3E");
+    background-size:contain; background-repeat:no-repeat;
+  }
+
+  /* Рабочая область с иконками */
+  .desktop-icons {
+    flex:1; padding:30px; display:flex; flex-direction:column;
+    align-items:flex-start; gap:18px; flex-wrap:wrap; align-content:flex-start;
+  }
+
+  .desktop-icon {
+    display:flex; flex-direction:column; align-items:center; gap:6px;
+    cursor:pointer; padding:8px; border-radius:6px; transition:background 0.15s;
+    width:90px;
+  }
+  .desktop-icon:hover { background:rgba(255,255,255,0.1); }
+  .desktop-icon .icon-img {
+    width:56px; height:56px; border-radius:12px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:32px; box-shadow:0 4px 14px rgba(0,0,0,0.4);
+  }
+  .desktop-icon .icon-label {
+    font-size:11px; color:#fff; text-shadow:0 1px 3px rgba(0,0,0,0.8);
+    text-align:center; letter-spacing:0.2px;
+  }
+
+  /* Иконка VK Видео */
+  .icon-vk { background:linear-gradient(135deg, #0077ff 0%, #00aaff 100%); color:#fff; }
+  .icon-vk svg { width:36px; height:36px; }
+
+  /* Док-панель снизу (для реализма) */
+  .dock {
+    height:60px; display:flex; align-items:center; justify-content:center;
+    gap:12px; margin-bottom:8px;
+    background:rgba(30,30,35,0.55);
+    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    border-radius:16px; padding:0 18px; width:max-content; margin-left:auto;
+    margin-right:auto; border:1px solid rgba(255,255,255,0.1);
+  }
+  .dock-item {
+    width:40px; height:40px; border-radius:9px; cursor:pointer;
+    transition:transform 0.15s ease;
+    display:flex; align-items:center; justify-content:center;
+    font-size:20px; box-shadow:0 3px 10px rgba(0,0,0,0.4);
+  }
+  .dock-item:hover { transform:translateY(-6px) scale(1.1); }
+  .dock-item.vk { background:linear-gradient(135deg, #0077ff, #00aaff); }
+  .dock-item.vk svg { width:24px; height:24px; }
+  .dock-item.finder { background:linear-gradient(135deg, #4a9eff, #2a7fff); }
+  .dock-item.safari { background:linear-gradient(135deg, #2a9fff, #1a6fff); }
+  .dock-item.settings { background:linear-gradient(135deg, #888, #666); }
 </style>
 </head>
 <body>
 
-<div id="snow"></div>
+<div class="screen" id="screen">
+  <!-- Этап 1: MacBook boot -->
+  <div class="apple" id="apple"></div>
+  <div class="boot-label" id="bootLabel">Starting MacBook…</div>
+  <div class="status" id="status">
+    <div id="statusTitle"></div>
+    <div class="progress-track" id="progressTrack"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="sub-text" id="subText"></div>
+  </div>
 
-<!-- Гирлянда -->
-<div id="garland">
-  <svg viewBox="0 0 440 56" preserveAspectRatio="none">
-    <path d="M0,10 Q110,52 220,22 T440,10" fill="none" stroke="#3a4f6b" stroke-width="2"/>
-    <g id="bulbs"></g>
-  </svg>
-</div>
+  <!-- Этап 2: меню GTA VI -->
+  <div class="gta-menu" id="gtaMenu">
+    <div class="gta-bg"></div>
+    <div class="gta-top"><span>Signed in as: GTAV_01</span></div>
 
-<div class="wrap">
-  <div class="card">
-
-    <!-- Таймер до Нового года -->
-    <div class="countdown">
-      <div class="ctitle">❄ До Нового года осталось ❄</div>
-      <div class="cgrid">
-        <div class="cbox"><div class="cnum" id="cdDays">--</div><div class="clabel">дней</div></div>
-        <div class="cbox"><div class="cnum" id="cdHours">--</div><div class="clabel">часов</div></div>
-        <div class="cbox"><div class="cnum" id="cdMin">--</div><div class="clabel">минут</div></div>
-        <div class="cbox"><div class="cnum" id="cdSec">--</div><div class="clabel">секунд</div></div>
+    <div class="gta-logo">
+      <div class="row1">grand</div>
+      <div class="row2">theft</div>
+      <div class="row3">
+        <span class="auto">auto</span>
+        <span class="vi">VI</span>
       </div>
-      <div class="csec" id="cdTarget">…</div>
     </div>
 
-    <div class="avatar">КЗ</div>
-    <h1>Костя Зиновьев</h1>
-    <div class="nick">он же «Костик Мостик» ❄</div>
-    <div class="subtitle">Личная визитка · зимняя версия</div>
-
-    <a class="row" href="tel:+79959461722">
-      <div class="icon">📞</div>
-      <div class="info"><div class="label">Телефон</div><div class="value">+7 995 946-17-22</div></div>
-    </a>
-
-    <div class="row" onclick="copyText('+79959461722')">
-      <div class="icon">📱</div>
-      <div class="info"><div class="label">Оператор</div><div class="value">Йота (Yota)</div></div>
+    <div class="gta-nav">
+      <button class="gta-btn" id="startGameBtn">Start Game</button>
+      <button class="gta-btn" disabled>Settings</button>
+      <button class="gta-btn" disabled>Online</button>
+      <button class="gta-btn" disabled>Social Club</button>
+      <button class="gta-btn" disabled>Quit Game</button>
     </div>
-
-    <div class="section-title">Обо мне</div>
-    <div class="about">Моя кличка Костик мостик мне нравится играть в роблокс плейс срено гололовый наследие игра моего детства я не против поиграть но учтите я могу быть занет программированием пока</div>
-
-    <div class="status">
-      <span class="dot"></span>
-      <span>Не против поиграть — но могу быть занят программированием. Пишите заранее!</span>
-    </div>
-
-    <div class="actions">
-      <button class="btn" onclick="location.href='tel:+79959461722'">Позвонить</button>
-      <button class="btn secondary" onclick="copyText('+79959461722')">Копировать</button>
-    </div>
-
-    <div class="footer">Приложите метку — и визитка откроется ❄</div>
   </div>
-</div>
 
-<!-- Праздничный оверлей -->
-<div id="partyOverlay">
-  <div id="liveBadge"><span class="liveDot"></span> Прямая трансляция праздника</div>
-  <canvas id="confettiCanvas"></canvas>
-  <canvas id="fireworksCanvas"></canvas>
-  <div class="partyBox">
-    <h2>С Новым годом!</h2>
-    <p class="big">🎉 Новый год наступил! 🎉</p>
-    <p>Пусть год будет ярким, снежным и счастливым.<br>Костя Зиновьев (Костик Мостик) поздравляет всех!</p>
-    <button id="partyClose">С Новым годом! ❄</button>
+  <!-- Этап 3: диск повреждён -->
+  <div class="disk-screen" id="diskScreen">
+    <div class="disk-icon">
+      <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="50" cy="50" r="40" fill="#2a1f18" stroke="#ff9f4a" stroke-width="3"/>
+        <circle cx="50" cy="50" r="12" fill="#0a0a0a" stroke="#ff9f4a" stroke-width="2"/>
+        <circle cx="50" cy="50" r="4" fill="#ff9f4a"/>
+        <path d="M50 10 L50 26" stroke="#ff9f4a" stroke-width="2"/>
+        <path d="M50 74 L50 90" stroke="#ff9f4a" stroke-width="2"/>
+        <path d="M10 50 L26 50" stroke="#ff9f4a" stroke-width="2"/>
+        <path d="M74 50 L90 50" stroke="#ff9f4a" stroke-width="2"/>
+        <path d="M20 20 L30 30" stroke="#ff9f4a" stroke-width="1.5"/>
+        <path d="M70 70 L80 80" stroke="#ff9f4a" stroke-width="1.5"/>
+      </svg>
+    </div>
+    <div class="disk-title">⚠ Disc Error</div>
+    <div class="disk-sub">The disc is damaged or cannot be read.<br>Please insert a valid GTA VI disc.</div>
   </div>
-</div>
 
-<div class="toast" id="toast">Скопировано ✓</div>
+  <!-- Этап 4: рабочий стол macOS -->
+  <div class="desktop" id="desktop">
+    <div class="menu-bar">
+      <div class="left">
+        <div class="apple-mini"></div>
+        <span>Finder</span>
+        <span>File</span>
+        <span>Edit</span>
+        <span>View</span>
+        <span>Go</span>
+        <span>Window</span>
+        <span>Help</span>
+      </div>
+      <div class="right">
+        <span>🔋 100%</span>
+        <span>📶</span>
+        <span>🔍</span>
+        <span>Mon 30 Nov 18:00</span>
+      </div>
+    </div>
 
-<div id="installBar">
-  <div class="txt">Установить <b>визитку</b> как приложение?</div>
-  <button id="installBtn">Установить</button>
-  <button id="installClose" aria-label="Закрыть">✕</button>
+    <div class="desktop-icons">
+      <!-- Приложение VK Видео -->
+      <div class="desktop-icon" id="vkVideoIcon">
+        <div class="icon-img icon-vk">
+          <svg viewBox="0 0 24 24" fill="#fff" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12.785 16.241s.288-.032.436-.194c.136-.148.132-.427.132-.427s-.02-1.304.576-1.496c.588-.19 1.341 1.26 2.14 1.818.605.422 1.064.33 1.064.33l2.137-.03s1.117-.07.587-.954c-.043-.072-.308-.66-1.588-1.868-1.341-1.264-1.161-1.059.454-3.246.983-1.33 1.376-2.14 1.253-2.487-.117-.33-.85-.243-.85-.243l-2.405.015s-.178-.025-.31.056c-.13.079-.213.263-.213.263s-.382 1.03-.89 1.907c-1.074 1.853-1.503 1.951-1.679 1.836-.408-.268-.306-1.077-.306-1.652 0-1.795.267-2.544-.52-2.738-.26-.064-.452-.106-1.118-.113-.855-.009-1.578.003-1.988.207-.273.136-.483.439-.355.456.158.021.516.098.706.36.245.337.236 1.096.236 1.096s.142 2.114-.33 2.376c-.323.18-.767-.187-1.72-1.865-.488-.858-.857-1.807-.857-1.807s-.071-.177-.198-.272c-.154-.115-.37-.151-.37-.151l-2.286.015s-.343.01-.469.161c-.112.135-.009.413-.009.413s1.79 4.258 3.817 6.403c1.858 1.964 3.968 1.835 3.968 1.835z"/>
+          </svg>
+        </div>
+        <div class="icon-label">VK Видео</div>
+      </div>
+
+      <div class="desktop-icon">
+        <div class="icon-img" style="background:linear-gradient(135deg,#4a9eff,#2a7fff);">
+          <svg viewBox="0 0 24 24" fill="#fff" width="36" height="36"><path d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z"/></svg>
+        </div>
+        <div class="icon-label">Finder</div>
+      </div>
+
+      <div class="desktop-icon">
+        <div class="icon-img" style="background:linear-gradient(135deg,#2a9fff,#1a6fff);">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" width="36" height="36"><circle cx="12" cy="12" r="10"/><polygon points="16,8 14,14 8,16 10,10" fill="#fff"/></svg>
+        </div>
+        <div class="icon-label">Safari</div>
+      </div>
+    </div>
+
+    <div class="dock">
+      <div class="dock-item finder">📁</div>
+      <div class="dock-item safari">🧭</div>
+      <div class="dock-item vk" id="vkDockIcon">
+        <svg viewBox="0 0 24 24" fill="#fff" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12.785 16.241s.288-.032.436-.194c.136-.148.132-.427.132-.427s-.02-1.304.576-1.496c.588-.19 1.341 1.26 2.14 1.818.605.422 1.064.33 1.064.33l2.137-.03s1.117-.07.587-.954c-.043-.072-.308-.66-1.588-1.868-1.341-1.264-1.161-1.059.454-3.246.983-1.33 1.376-2.14 1.253-2.487-.117-.33-.85-.243-.85-.243l-2.405.015s-.178-.025-.31.056c-.13.079-.213.263-.213.263s-.382 1.03-.89 1.907c-1.074 1.853-1.503 1.951-1.679 1.836-.408-.268-.306-1.077-.306-1.652 0-1.795.267-2.544-.52-2.738-.26-.064-.452-.106-1.118-.113-.855-.009-1.578.003-1.988.207-.273.136-.483.439-.355.456.158.021.516.098.706.36.245.337.236 1.096.236 1.096s.142 2.114-.33 2.376c-.323.18-.767-.187-1.72-1.865-.488-.858-.857-1.807-.857-1.807s-.071-.177-.198-.272c-.154-.115-.37-.151-.37-.151l-2.286.015s-.343.01-.469.161c-.112.135-.009.413-.009.413s1.79 4.258 3.817 6.403c1.858 1.964 3.968 1.835 3.968 1.835z"/>
+        </svg>
+      </div>
+      <div class="dock-item settings">⚙️</div>
+    </div>
+  </div>
 </div>
 
 <script>
-  /* ---------- Снег ---------- */
-  (function makeSnow(){
-    const box = document.getElementById('snow');
-    const count = window.innerWidth < 600 ? 40 : 70;
-    const chars = ['❄','❅','❆','•','*'];
-    for (let i=0; i<count; i++){
-      const f = document.createElement('div');
-      f.className = 'flake';
-      f.textContent = chars[Math.floor(Math.random()*chars.length)];
-      f.style.left = Math.random()*100 + 'vw';
-      const size = 8 + Math.random()*16;
-      f.style.fontSize = size + 'px';
-      f.style.opacity = (0.3 + Math.random()*0.6).toFixed(2);
-      const dur = 6 + Math.random()*10;
-      f.style.animationDuration = dur + 's';
-      f.style.animationDelay = (-Math.random()*dur) + 's';
-      box.appendChild(f);
-    }
-  })();
+(function(){
+  const screenEl = document.getElementById('screen');
+  const apple = document.getElementById('apple');
+  const bootLabel = document.getElementById('bootLabel');
+  const status = document.getElementById('status');
+  const statusTitle = document.getElementById('statusTitle');
+  const progressTrack = document.getElementById('progressTrack');
+  const progressFill = document.getElementById('progressFill');
+  const subText = document.getElementById('subText');
+  const gtaMenu = document.getElementById('gtaMenu');
+  const diskScreen = document.getElementById('diskScreen');
+  const desktop = document.getElementById('desktop');
+  const startBtn = document.getElementById('startGameBtn');
 
-  /* ---------- Гирлянда ---------- */
-  (function makeGarland(){
-    const colors = ['#ff5b6e','#ffd76a','#5eff9e','#5ec8ff','#b98bff','#ff9d3d'];
-    const bulbs = document.getElementById('bulbs');
-    const total = 16;
-    const path = document.querySelector('#garland path');
-    const len = path.getTotalLength();
-    for (let i=0; i<total; i++){
-      const t = i/(total-1);
-      const pt = path.getPointAtLength(t*len);
-      const c = colors[i % colors.length];
-      const g = document.createElementNS('http://www.w3.org/2000/svg','circle');
-      g.setAttribute('cx', pt.x);
-      g.setAttribute('cy', pt.y + 6);
-      g.setAttribute('r', 5);
-      g.setAttribute('fill', c);
-      g.setAttribute('class','bulb');
-      g.style.filter = `drop-shadow(0 0 6px ${c})`;
-      g.style.animation = `twinkle ${1.2 + Math.random()*1.5}s ease-in-out ${Math.random()*2}s infinite`;
-      bulbs.appendChild(g);
-    }
-    const style = document.createElement('style');
-    style.textContent = `@keyframes twinkle { 0%,100%{opacity:1;} 50%{opacity:.35;} }`;
-    document.head.appendChild(style);
-  })();
+  let timers = [];
+  const setT = (fn, ms) => { const id = setTimeout(fn, ms); timers.push(id); return id; };
+  const clearAll = () => { timers.forEach(clearTimeout); timers = []; };
 
-  /* ---------- Копирование ---------- */
-  function copyText(text){
-    const show = () => {
-      const t = document.getElementById('toast');
-      t.classList.add('show');
-      clearTimeout(window._tt);
-      window._tt = setTimeout(()=>t.classList.remove('show'), 1800);
-    };
-    if (navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(text).then(show).catch(()=>fallback(text,show));
-    } else fallback(text,show);
-  }
-  function fallback(text, cb){
-    const ta = document.createElement('textarea');
-    ta.value = text; ta.style.position='fixed'; ta.style.opacity='0';
-    document.body.appendChild(ta); ta.select();
-    try { document.execCommand('copy'); cb(); } catch(e){ alert('Не удалось скопировать'); }
-    document.body.removeChild(ta);
+  // Ссылка на VK Видео
+  const VK_VIDEO_URL = 'https://vkvideo.ru/video-226880025_456239857';
+
+  function resetAll(){
+    clearAll();
+    apple.className = 'apple';
+    bootLabel.className = 'boot-label';
+    status.className = 'status';
+    statusTitle.innerHTML = '';
+    subText.innerHTML = '';
+    progressTrack.style.display = 'none';
+    progressFill.style.width = '0%';
+    gtaMenu.classList.remove('visible');
+    diskScreen.classList.remove('visible');
+    desktop.classList.remove('visible');
+    screenEl.classList.remove('fade-out');
+    screenEl.style.background = 'radial-gradient(ellipse at 50% 45%, #0a0a0a 0%, #000 80%)';
   }
 
-  /* ---------- Обратный отсчёт до Нового года ---------- */
-  function getNextNewYear(){
-    const now = new Date();
-    let y = now.getFullYear();
-    let target = new Date(y, 0, 1, 0, 0, 0); // 1 января текущего года
-    if (now >= target) target = new Date(y + 1, 0, 1, 0, 0, 0);
-    return target;
-  }
-  const targetNY = getNextNewYear();
-  document.getElementById('cdTarget').textContent =
-    'До ' + targetNY.toLocaleDateString('ru-RU', {day:'numeric', month:'long', year:'numeric'}) + ' 🎄';
+  function startSequence(){
+    resetAll();
 
-  function pad(n){ return String(n).padStart(2,'0'); }
+    // 1) Появление яблока + "Starting MacBook…"
+    setT(() => {
+      apple.classList.add('visible');
+      bootLabel.classList.add('visible');
+    }, 250);
 
-  function tick(){
-    const now = new Date();
-    let diff = targetNY - now;
-    if (diff <= 0){
-      // Новый год наступил
-      startParty();
-      document.getElementById('cdDays').textContent = '00';
-      document.getElementById('cdHours').textContent = '00';
-      document.getElementById('cdMin').textContent = '00';
-      document.getElementById('cdSec').textContent = '00';
-      return;
-    }
-    const d = Math.floor(diff / 86400000);
-    const h = Math.floor(diff % 86400000 / 3600000);
-    const m = Math.floor(diff % 3600000 / 60000);
-    const s = Math.floor(diff % 60000 / 1000);
-    document.getElementById('cdDays').textContent = pad(d);
-    document.getElementById('cdHours').textContent = pad(h);
-    document.getElementById('cdMin').textContent = pad(m);
-    document.getElementById('cdSec').textContent = pad(s);
-  }
-  tick();
-  setInterval(tick, 1000);
+    // 2) Ошибка обновления через 2.8с
+    setT(() => {
+      bootLabel.classList.remove('visible');
+      status.classList.add('visible');
+      statusTitle.innerHTML = '<span class="error-title">Update Error</span>';
+      subText.innerHTML = 'Preparing update…';
+      progressTrack.style.display = 'block';
+      progressFill.style.width = '0%';
 
-  /* ---------- ПРАЗДНИК ---------- */
-  let partyStarted = false;
+      const DURATION = 7000;
+      const INTERVAL = 50;
+      const STEPS = DURATION / INTERVAL;
+      let step = 0;
 
-  function startParty(){
-    if (partyStarted) return;
-    partyStarted = true;
+      const tick = setInterval(() => {
+        step++;
+        progressFill.style.width = Math.min(100, (step / STEPS) * 100) + '%';
+        if (step >= STEPS){
+          clearInterval(tick);
+          // 3) Ошибка сервера
+          setT(() => {
+            statusTitle.innerHTML = '<span class="server-title">Server Error</span>';
+            subText.innerHTML = 'Restarting in 1 minute…';
+            progressTrack.style.display = 'none';
 
-    const ov = document.getElementById('partyOverlay');
-    ov.classList.add('active');
+            // 4) Через 60с — бесконечное яблоко и через 3с — GTA VI
+            setT(() => {
+              status.classList.remove('visible');
+              statusTitle.innerHTML = '';
+              subText.innerHTML = '';
+              progressTrack.style.display = 'none';
+              apple.classList.add('pulse');
+              screenEl.style.background = 'radial-gradient(ellipse at 50% 45%, #070707 0%, #000 85%)';
 
-    // усиливаем снег
-    const snowBox = document.getElementById('snow');
-    const extra = 40;
-    for (let i=0; i<extra; i++){
-      const f = document.createElement('div');
-      f.className = 'flake';
-      f.textContent = ['❄','❅','❆','✨','⭐'][Math.floor(Math.random()*5)];
-      f.style.left = Math.random()*100 + 'vw';
-      f.style.fontSize = (12 + Math.random()*22) + 'px';
-      f.style.opacity = (0.5 + Math.random()*0.5).toFixed(2);
-      const dur = 4 + Math.random()*7;
-      f.style.animationDuration = dur + 's';
-      f.style.animationDelay = (-Math.random()*dur) + 's';
-      snowBox.appendChild(f);
-    }
+              // 5) Запуск GTA VI через 3 секунды после «бесконечного яблока»
+              setT(() => {
+                apple.classList.remove('visible', 'pulse');
+                bootLabel.classList.remove('visible');
+                status.classList.remove('visible');
+                gtaMenu.classList.add('visible');
+              }, 3000);
 
-    runFireworks();
-    runConfetti();
+            }, 60000);
+
+          }, 150);
+        }
+      }, INTERVAL);
+    }, 2800);
   }
 
-  document.getElementById('partyClose').addEventListener('click', () => {
-    document.getElementById('partyOverlay').classList.remove('active');
+  // Нажатие START GAME в GTA VI
+  startBtn.addEventListener('click', () => {
+    // 1) Резко гасим экран (выключение MacBook)
+    screenEl.classList.add('fade-out');
+
+    // 2) Через 250 мс показываем диск с ошибкой
+    setTimeout(() => {
+      gtaMenu.classList.remove('visible');
+      diskScreen.classList.add('visible');
+      screenEl.classList.remove('fade-out');
+    }, 250);
+
+    // 3) Через 3 секунды после показа диска — рабочий стол macOS
+    setT(() => {
+      diskScreen.classList.remove('visible');
+      desktop.classList.add('visible');
+    }, 250 + 3000);
   });
 
-  /* Конфетти */
-  function runConfetti(){
-    const canvas = document.getElementById('confettiCanvas');
-    const ctx = canvas.getContext('2d');
-    let W, H;
-    function resize(){ W = canvas.width = innerWidth; H = canvas.height = innerHeight; }
-    resize();
-    addEventListener('resize', resize);
-
-    const colors = ['#ff5b6e','#ffd76a','#5eff9e','#5ec8ff','#b98bff','#ff9d3d'];
-    const pieces = [];
-    for (let i=0; i<140; i++){
-      pieces.push({
-        x: Math.random()*W,
-        y: Math.random()*-H,
-        w: 6 + Math.random()*8,
-        h: 8 + Math.random()*10,
-        color: colors[Math.floor(Math.random()*colors.length)],
-        vy: 2 + Math.random()*4,
-        vx: -1.5 + Math.random()*3,
-        rot: Math.random()*Math.PI*2,
-        vr: -0.1 + Math.random()*0.2
-      });
-    }
-    function loop(){
-      ctx.clearRect(0,0,W,H);
-      pieces.forEach(p => {
-        p.x += p.vx; p.y += p.vy; p.rot += p.vr;
-        if (p.y > H + 20){ p.y = -20; p.x = Math.random()*W; }
-        ctx.save();
-        ctx.translate(p.x, p.y);
-        ctx.rotate(p.rot);
-        ctx.fillStyle = p.color;
-        ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
-        ctx.restore();
-      });
-      requestAnimationFrame(loop);
-    }
-    loop();
+  // Открытие VK Видео при клике на иконку или док
+  function openVKVideo() {
+    window.open(VK_VIDEO_URL, '_blank');
   }
+  document.getElementById('vkVideoIcon').addEventListener('click', openVKVideo);
+  document.getElementById('vkDockIcon').addEventListener('click', openVKVideo);
 
-  /* Салют */
-  function runFireworks(){
-    const canvas = document.getElementById('fireworksCanvas');
-    const ctx = canvas.getContext('2d');
-    let W, H;
-    function resize(){ W = canvas.width = innerWidth; H = canvas.height = innerHeight; }
-    resize();
-    addEventListener('resize', resize);
-
-    const colors = ['#ff5b6e','#ffd76a','#5eff9e','#5ec8ff','#b98bff','#ff9d3d','#ffffff'];
-    let particles = [];
-
-    function boom(x, y){
-      const color = colors[Math.floor(Math.random()*colors.length)];
-      const n = 40 + Math.random()*40;
-      for (let i=0; i<n; i++){
-        const ang = (Math.PI*2) * (i/n) + Math.random()*0.3;
-        const spd = 1.5 + Math.random()*4;
-        particles.push({
-          x, y,
-          vx: Math.cos(ang)*spd,
-          vy: Math.sin(ang)*spd,
-          life: 1,
-          color,
-          size: 2 + Math.random()*2
-        });
-      }
-    }
-
-    function loop(){
-      ctx.fillStyle = 'rgba(0,0,0,0.18)';
-      ctx.fillRect(0,0,W,H);
-      particles.forEach(p => {
-        p.x += p.vx; p.y += p.vy;
-        p.vy += 0.03;
-        p.vx *= 0.99; p.vy *= 0.99;
-        p.life -= 0.012;
-        ctx.globalAlpha = Math.max(p.life, 0);
-        ctx.fillStyle = p.color;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.size, 0, Math.PI*2);
-        ctx.fill();
-      });
-      ctx.globalAlpha = 1;
-      particles = particles.filter(p => p.life > 0);
-
-      // Автоматические залпы, пока открыт праздник
-      if (Math.random() < 0.04){
-        boom(Math.random()*W, Math.random()*H*0.6);
-      }
-      if (document.getElementById('partyOverlay').classList.contains('active')){
-        requestAnimationFrame(loop);
-      }
-    }
-    // стартовые залпы
-    for (let i=0; i<5; i++){
-      setTimeout(()=>boom(Math.random()*W, Math.random()*H*0.6), i*350);
-    }
-    loop();
-  }
-
-  /* ---------- PWA ---------- */
-  if ('serviceWorker' in navigator){
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('sw.js').catch(()=>{});
-    });
-  }
-
-  const bar = document.getElementById('installBar');
-  const installBtn = document.getElementById('installBtn');
-  const installClose = document.getElementById('installClose');
-  let deferredPrompt = null;
-
-  window.addEventListener('beforeinstallprompt', (e) => {
-    e.preventDefault();
-    deferredPrompt = e;
-    setTimeout(()=>bar.classList.add('show'), 1200);
-  });
-
-  installBtn.addEventListener('click', async () => {
-    bar.classList.remove('show');
-    if (!deferredPrompt){
-      alert('Откройте меню браузера → «Установить приложение» или «Добавить на главный экран».');
-      return;
-    }
-    deferredPrompt.prompt();
-    await deferredPrompt.userChoice;
-    deferredPrompt = null;
-  });
-
-  installClose.addEventListener('click', () => bar.classList.remove('show'));
-
-  window.addEventListener('appinstalled', () => bar.classList.remove('show'));
-
-  if (window.matchMedia('(display-mode: standalone)').matches){
-    bar.style.display = 'none';
-  }
+  // Старт
+  window.addEventListener('load', startSequence);
+})();
 </script>
 </body>
 </html>
