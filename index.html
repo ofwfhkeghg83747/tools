@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MacBook · GTA VI · Disc Error · Desktop</title>
+<title>MacBook · Desktop · Notification · MAX</title>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; }
   html, body {
@@ -182,7 +182,6 @@
   }
   .desktop.visible { opacity:1; pointer-events:auto; }
 
-  /* Верхняя панель macOS */
   .menu-bar {
     height:24px; background:rgba(20,20,25,0.55);
     backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
@@ -197,7 +196,6 @@
     background-size:contain; background-repeat:no-repeat;
   }
 
-  /* Рабочая область с иконками */
   .desktop-icons {
     flex:1; padding:30px; display:flex; flex-direction:column;
     align-items:flex-start; gap:18px; flex-wrap:wrap; align-content:flex-start;
@@ -219,11 +217,9 @@
     text-align:center; letter-spacing:0.2px;
   }
 
-  /* Иконка VK Видео */
   .icon-vk { background:linear-gradient(135deg, #0077ff 0%, #00aaff 100%); color:#fff; }
   .icon-vk svg { width:36px; height:36px; }
 
-  /* Док-панель снизу (для реализма) */
   .dock {
     height:60px; display:flex; align-items:center; justify-content:center;
     gap:12px; margin-bottom:8px;
@@ -244,6 +240,151 @@
   .dock-item.finder { background:linear-gradient(135deg, #4a9eff, #2a7fff); }
   .dock-item.safari { background:linear-gradient(135deg, #2a9fff, #1a6fff); }
   .dock-item.settings { background:linear-gradient(135deg, #888, #666); }
+
+  /* ---------- МОДАЛЬНОЕ ОКНО VK ВИДЕО ---------- */
+  .video-modal {
+    position:absolute; inset:0; z-index:500;
+    background:rgba(0,0,0,0.75);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    display:none; align-items:center; justify-content:center;
+    padding:20px;
+  }
+  .video-modal.visible { display:flex; }
+
+  .video-window {
+    width:min(90vw, 900px); height:min(80vh, 600px);
+    background:#000; border-radius:12px;
+    box-shadow:0 20px 60px rgba(0,0,0,0.8);
+    display:flex; flex-direction:column; overflow:hidden;
+    border:1px solid rgba(255,255,255,0.15);
+    animation: modalIn 0.25s ease;
+  }
+  @keyframes modalIn {
+    from { opacity:0; transform:scale(0.95); }
+    to { opacity:1; transform:scale(1); }
+  }
+
+  .video-titlebar {
+    height:36px; background:linear-gradient(180deg, #2a2a2e, #1e1e22);
+    display:flex; align-items:center; justify-content:space-between;
+    padding:0 12px; border-bottom:1px solid rgba(255,255,255,0.08);
+    flex-shrink:0;
+  }
+  .video-titlebar .dots {
+    display:flex; gap:8px;
+  }
+  .video-titlebar .dot {
+    width:12px; height:12px; border-radius:50%;
+  }
+  .dot.red { background:#ff5f57; }
+  .dot.yellow { background:#febc2e; }
+  .dot.green { background:#28c840; }
+
+  .video-titlebar .title {
+    font-size:12px; color:#aaa; font-weight:500;
+    letter-spacing:0.3px;
+  }
+  .video-close {
+    width:24px; height:24px; border-radius:50%;
+    background:rgba(255,255,255,0.1); border:none;
+    color:#fff; font-size:14px; cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    transition:background 0.15s;
+  }
+  .video-close:hover { background:rgba(255,255,255,0.25); }
+
+  .video-frame {
+    flex:1; border:none; width:100%;
+    background:#000;
+  }
+
+  /* ---------- УВЕДОМЛЕНИЕ macOS ---------- */
+  .notification {
+    position:absolute; top:40px; right:20px; z-index:450;
+    width:360px; background:rgba(40,40,45,0.85);
+    backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+    border-radius:14px; border:1px solid rgba(255,255,255,0.12);
+    box-shadow:0 12px 40px rgba(0,0,0,0.6);
+    padding:12px 14px; display:flex; gap:12px;
+    opacity:0; transform:translateX(120%);
+    transition:opacity 0.4s ease, transform 0.4s ease;
+    cursor:pointer;
+  }
+  .notification.visible {
+    opacity:1; transform:translateX(0);
+  }
+  .notification:hover { background:rgba(50,50,55,0.9); }
+
+  .notif-photo {
+    width:52px; height:52px; border-radius:10px;
+    background-size:cover; background-position:center;
+    flex-shrink:0;
+    box-shadow:0 2px 8px rgba(0,0,0,0.4);
+  }
+  .notif-content {
+    flex:1; display:flex; flex-direction:column; gap:3px;
+    overflow:hidden;
+  }
+  .notif-app {
+    font-size:11px; color:#aaa; font-weight:500;
+    text-transform:uppercase; letter-spacing:0.4px;
+  }
+  .notif-title {
+    font-size:13px; color:#fff; font-weight:600;
+    line-height:1.3;
+  }
+  .notif-text {
+    font-size:12px; color:#ccc; line-height:1.35;
+    display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical;
+    overflow:hidden;
+  }
+
+  /* ---------- МАКС (MAX) ---------- */
+  .max-app {
+    position:absolute; inset:0; z-index:600;
+    background:#f0f0f5;
+    display:none; flex-direction:column;
+    animation: modalIn 0.3s ease;
+  }
+  .max-app.visible { display:flex; }
+
+  .max-header {
+    height:52px; background:#fff;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:0 16px; border-bottom:1px solid #e0e0e0;
+    flex-shrink:0;
+  }
+  .max-header .back-btn {
+    background:none; border:none; font-size:20px; color:#007aff;
+    cursor:pointer; padding:4px 8px; font-weight:500;
+  }
+  .max-header .max-title {
+    font-size:16px; font-weight:600; color:#111;
+  }
+  .max-header .spacer { width:30px; }
+
+  .max-body {
+    flex:1; padding:20px; display:flex; flex-direction:column;
+    align-items:center; gap:16px; overflow-y:auto;
+  }
+
+  .max-photo {
+    width:100%; max-width:400px; aspect-ratio:4/3;
+    border-radius:12px; background-size:cover; background-position:center;
+    box-shadow:0 4px 20px rgba(0,0,0,0.15);
+  }
+
+  .max-message {
+    width:100%; max-width:400px;
+    background:#fff; border-radius:12px; padding:16px;
+    box-shadow:0 2px 10px rgba(0,0,0,0.08);
+  }
+  .max-message .msg-title {
+    font-size:15px; font-weight:600; color:#111; margin-bottom:8px;
+  }
+  .max-message .msg-text {
+    font-size:14px; color:#444; line-height:1.5;
+  }
 </style>
 </head>
 <body>
@@ -296,7 +437,7 @@
         <path d="M70 70 L80 80" stroke="#ff9f4a" stroke-width="1.5"/>
       </svg>
     </div>
-    <div class="disk-title">⚠ Disc Error</div>
+    <div class="disk-title">Disc Error</div>
     <div class="disk-sub">The disc is damaged or cannot be read.<br>Please insert a valid GTA VI disc.</div>
   </div>
 
@@ -314,15 +455,13 @@
         <span>Help</span>
       </div>
       <div class="right">
-        <span>🔋 100%</span>
-        <span>📶</span>
-        <span>🔍</span>
+        <span>100%</span>
+        <span>Wi-Fi</span>
         <span>Mon 30 Nov 18:00</span>
       </div>
     </div>
 
     <div class="desktop-icons">
-      <!-- Приложение VK Видео -->
       <div class="desktop-icon" id="vkVideoIcon">
         <div class="icon-img icon-vk">
           <svg viewBox="0 0 24 24" fill="#fff" xmlns="http://www.w3.org/2000/svg">
@@ -357,6 +496,48 @@
       </div>
       <div class="dock-item settings">⚙️</div>
     </div>
+
+    <!-- УВЕДОМЛЕНИЕ -->
+    <div class="notification" id="notification">
+      <div class="notif-photo" id="notifPhoto"></div>
+      <div class="notif-content">
+        <div class="notif-app">MAX</div>
+        <div class="notif-title">Путин подводит итоги года</div>
+        <div class="notif-text">Путин подводит итоги года и обновил ваш ПК на iPhone MacBook</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО VK ВИДЕО -->
+  <div class="video-modal" id="videoModal">
+    <div class="video-window">
+      <div class="video-titlebar">
+        <div class="dots">
+          <div class="dot red" id="videoCloseDot"></div>
+          <div class="dot yellow"></div>
+          <div class="dot green"></div>
+        </div>
+        <div class="title">VK Видео</div>
+        <button class="video-close" id="videoCloseBtn">×</button>
+      </div>
+      <iframe class="video-frame" id="videoFrame" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>
+    </div>
+  </div>
+
+  <!-- ПРИЛОЖЕНИЕ MAX -->
+  <div class="max-app" id="maxApp">
+    <div class="max-header">
+      <button class="back-btn" id="maxBackBtn">Назад</button>
+      <div class="max-title">MAX</div>
+      <div class="spacer"></div>
+    </div>
+    <div class="max-body">
+      <div class="max-photo" id="maxPhoto"></div>
+      <div class="max-message">
+        <div class="msg-title">Путин подводит итоги года</div>
+        <div class="msg-text">Путин подводит итоги года и обновил ваш ПК на iPhone MacBook</div>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -375,12 +556,22 @@
   const desktop = document.getElementById('desktop');
   const startBtn = document.getElementById('startGameBtn');
 
-  let timers = [];
-  const setT = (fn, ms) => { const id = setTimeout(fn, ms); timers.push(id); return id; };
-  const clearAll = () => { timers.forEach(clearTimeout); timers = []; };
+  const notification = document.getElementById('notification');
+  const videoModal = document.getElementById('videoModal');
+  const videoFrame = document.getElementById('videoFrame');
+  const videoCloseBtn = document.getElementById('videoCloseBtn');
+  const videoCloseDot = document.getElementById('videoCloseDot');
+  const maxApp = document.getElementById('maxApp');
+  const maxBackBtn = document.getElementById('maxBackBtn');
 
   // Ссылка на VK Видео
   const VK_VIDEO_URL = 'https://vkvideo.ru/video-226880025_456239857';
+  // Фотография (используем плейсхолдер с Путиным, т.к. локальных файлов нет)
+  const PHOTO_URL = 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/6c/Vladimir_Putin_%282018-03-01%29_03_%28cropped%29.jpg/800px-Vladimir_Putin_%282018-03-01%29_03_%28cropped%29.jpg';
+
+  let timers = [];
+  const setT = (fn, ms) => { const id = setTimeout(fn, ms); timers.push(id); return id; };
+  const clearAll = () => { timers.forEach(clearTimeout); timers = []; };
 
   function resetAll(){
     clearAll();
@@ -394,6 +585,9 @@
     gtaMenu.classList.remove('visible');
     diskScreen.classList.remove('visible');
     desktop.classList.remove('visible');
+    notification.classList.remove('visible');
+    videoModal.classList.remove('visible');
+    maxApp.classList.remove('visible');
     screenEl.classList.remove('fade-out');
     screenEl.style.background = 'radial-gradient(ellipse at 50% 45%, #0a0a0a 0%, #000 80%)';
   }
@@ -401,13 +595,11 @@
   function startSequence(){
     resetAll();
 
-    // 1) Появление яблока + "Starting MacBook…"
     setT(() => {
       apple.classList.add('visible');
       bootLabel.classList.add('visible');
     }, 250);
 
-    // 2) Ошибка обновления через 2.8с
     setT(() => {
       bootLabel.classList.remove('visible');
       status.classList.add('visible');
@@ -426,13 +618,11 @@
         progressFill.style.width = Math.min(100, (step / STEPS) * 100) + '%';
         if (step >= STEPS){
           clearInterval(tick);
-          // 3) Ошибка сервера
           setT(() => {
             statusTitle.innerHTML = '<span class="server-title">Server Error</span>';
             subText.innerHTML = 'Restarting in 1 minute…';
             progressTrack.style.display = 'none';
 
-            // 4) Через 60с — бесконечное яблоко и через 3с — GTA VI
             setT(() => {
               status.classList.remove('visible');
               statusTitle.innerHTML = '';
@@ -441,7 +631,6 @@
               apple.classList.add('pulse');
               screenEl.style.background = 'radial-gradient(ellipse at 50% 45%, #070707 0%, #000 85%)';
 
-              // 5) Запуск GTA VI через 3 секунды после «бесконечного яблока»
               setT(() => {
                 apple.classList.remove('visible', 'pulse');
                 bootLabel.classList.remove('visible');
@@ -457,33 +646,63 @@
     }, 2800);
   }
 
-  // Нажатие START GAME в GTA VI
   startBtn.addEventListener('click', () => {
-    // 1) Резко гасим экран (выключение MacBook)
     screenEl.classList.add('fade-out');
 
-    // 2) Через 250 мс показываем диск с ошибкой
     setTimeout(() => {
       gtaMenu.classList.remove('visible');
       diskScreen.classList.add('visible');
       screenEl.classList.remove('fade-out');
     }, 250);
 
-    // 3) Через 3 секунды после показа диска — рабочий стол macOS
+    // Через 3 секунды после диска — рабочий стол + уведомление
     setT(() => {
       diskScreen.classList.remove('visible');
       desktop.classList.add('visible');
+
+      // Показываем уведомление через 1.5 секунды после появления рабочего стола
+      setT(() => {
+        notification.classList.add('visible');
+      }, 1500);
+
     }, 250 + 3000);
   });
 
-  // Открытие VK Видео при клике на иконку или док
+  // Установить фото в уведомление и MAX
+  document.getElementById('notifPhoto').style.backgroundImage = `url("${PHOTO_URL}")`;
+  document.getElementById('maxPhoto').style.backgroundImage = `url("${PHOTO_URL}")`;
+
+  // Открытие VK Видео в модальном окне
   function openVKVideo() {
-    window.open(VK_VIDEO_URL, '_blank');
+    videoFrame.src = VK_VIDEO_URL;
+    videoModal.classList.add('visible');
   }
   document.getElementById('vkVideoIcon').addEventListener('click', openVKVideo);
   document.getElementById('vkDockIcon').addEventListener('click', openVKVideo);
 
-  // Старт
+  // Закрытие VK Видео
+  function closeVKVideo() {
+    videoModal.classList.remove('visible');
+    videoFrame.src = ''; // остановить видео
+  }
+  videoCloseBtn.addEventListener('click', closeVKVideo);
+  videoCloseDot.addEventListener('click', closeVKVideo);
+  videoModal.addEventListener('click', (e) => {
+    if (e.target === videoModal) closeVKVideo();
+  });
+
+  // Клик по уведомлению -> открытие MAX
+  notification.addEventListener('click', () => {
+    maxApp.classList.add('visible');
+    notification.classList.remove('visible');
+  });
+
+  // Кнопка Назад в MAX
+  maxBackBtn.addEventListener('click', () => {
+    maxApp.classList.remove('visible');
+    desktop.classList.add('visible');
+  });
+
   window.addEventListener('load', startSequence);
 })();
 </script>
