@@ -1,400 +1,118 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PhoneBox</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>С днём рождения, бабушка Ольга!</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Marck+Script&family=PT+Serif:ital@0;1&display=swap" rel="stylesheet">
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { width: 100%; height: 100%; overflow: hidden; background: #000; }
-
-  /* ===== ПРИНУДИТЕЛЬНОЕ СКРЫТИЕ КУРСОРА ===== */
-  body.hide-cursor,
-  body.hide-cursor * {
-    cursor: none !important;
+:root{
+  --bg:#f6eefb; --bg2:#fbe3d6; --card:#ffffff; --ink:#3a2347; --soft:#6d5a7a;
+  --accent:#b8446b; --gold:#e8a33d; --leaf:#4f8a5b;
+  color-scheme: light dark;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#241530; --bg2:#3a1f33; --card:#33203f; --ink:#f6eafc; --soft:#c9b5d6;
+    --accent:#ff8fb1; --gold:#f2bd5e; --leaf:#8cc99a;
   }
-
-  /* ===== ВИДЕО-ОВЕРЛЕЙ ===== */
-  #videoOverlay {
-    position: fixed;
-    inset: 0;
-    z-index: 10000;
-    background: #000;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: opacity 0.6s ease, visibility 0.6s ease;
-  }
-  #videoOverlay.hidden {
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-  }
-  #videoOverlay iframe {
-    width: 100vw;
-    height: 56.25vw;
-    max-height: 100vh;
-    max-width: 177.78vh;
-    border: 0;
-  }
-
-  /* ===== ПРОЗРАЧНЫЙ СЛОЙ ПОВЕРХ IFRAME ===== */
-  /* Он ловит курсор и не даёт ему «протечь» на iframe */
-  #cursorShield {
-    position: fixed;
-    inset: 0;
-    z-index: 10001;           /* выше iframe, но ниже бейджа */
-    cursor: none !important;
-    background: transparent;
-  }
-
-  /* ===== ТАЙМЕР / ИНДИКАТОР ===== */
-  #lockBadge {
-    position: fixed;
-    bottom: 24px;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 10002;
-    background: rgba(0,0,0,0.65);
-    backdrop-filter: blur(8px);
-    color: #fff;
-    font: 600 14px/1.4 "Segoe UI", system-ui, sans-serif;
-    padding: 10px 22px;
-    border-radius: 99px;
-    border: 1px solid rgba(255,255,255,0.15);
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    pointer-events: none;
-    transition: opacity 0.4s ease, visibility 0.4s ease;
-  }
-  #lockBadge.hidden { opacity: 0; visibility: hidden; }
-  #lockBadge .dot {
-    width: 8px; height: 8px;
-    border-radius: 50%;
-    background: #2dd4bf;
-    animation: pulse 1s infinite;
-  }
-  @keyframes pulse {
-    0%, 100% { opacity: 1; transform: scale(1); }
-    50%      { opacity: .4; transform: scale(0.7); }
-  }
-
-  /* ===== ПАНЕЛЬ PHONEBOX ===== */
-  #phonebox {
-    position: fixed;
-    inset: 0;
-    z-index: 5000;
-    background: #f4f5f7;
-    overflow: auto;
-    font: 14px/1.45 "Segoe UI", system-ui, sans-serif;
-    color: #14171c;
-    opacity: 0;
-    visibility: hidden;
-    transition: opacity 0.6s ease, visibility 0.6s ease;
-  }
-  #phonebox.show { opacity: 1; visibility: visible; }
-
-  :root {
-    --bg: #f4f5f7; --panel: #ffffff; --panel-2: #f8f9fb; --line: #e3e6eb;
-    --text: #14171c; --muted: #6b7280; --accent: #0f9d8a;
-    --accent-ink: #ffffff; --danger: #dc2626; --ok: #16a34a; --warn: #d97706;
-    --shadow: 0 1px 2px rgba(0,0,0,.05), 0 4px 16px rgba(0,0,0,.04);
-  }
-  #phonebox header {
-    position: sticky; top: 0; z-index: 10;
-    display: flex; align-items: center; gap: 14px;
-    padding: 12px 24px;
-    background: rgba(244,245,247,0.88);
-    backdrop-filter: blur(8px);
-    border-bottom: 1px solid var(--line);
-  }
-  #phonebox header img { width: 28px; height: 28px; border-radius: 6px; }
-  #phonebox header h1 { font-size: 17px; font-weight: 650; }
-  #phonebox header .ver { color: var(--muted); font-size: 12px; }
-  .pill {
-    font-size: 12px; padding: 4px 10px; border-radius: 99px;
-    background: var(--panel-2); border: 1px solid var(--line);
-    display: inline-flex; gap: 6px; align-items: center;
-  }
-  .pill i { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
-  .pill.on i { background: var(--ok); box-shadow: 0 0 6px var(--ok); }
-  .spacer { flex: 1; }
-  .btn {
-    border: 1px solid var(--line); background: var(--panel);
-    padding: 7px 14px; border-radius: 9px; cursor: pointer;
-    white-space: nowrap; font: inherit; color: inherit;
-    transition: background .12s, border-color .12s;
-  }
-  .btn:hover { border-color: var(--accent); background: var(--panel-2); }
-  .btn.primary {
-    background: var(--accent); color: var(--accent-ink);
-    border-color: transparent; font-weight: 600;
-  }
-  .btn.primary:hover { background: #0c8876; }
-
-  .layout {
-    display: grid;
-    grid-template-columns: 170px minmax(0, 1fr);
-    gap: 24px; max-width: 1400px; margin: 0 auto; padding: 24px;
-  }
-  nav {
-    position: sticky; top: 76px; align-self: start;
-    display: flex; flex-direction: column; gap: 4px;
-  }
-  nav a {
-    padding: 10px 12px; border-radius: 8px; color: var(--muted);
-    text-decoration: none; font-weight: 500; cursor: pointer;
-    border: 1px solid transparent;
-  }
-  nav a:hover { background: var(--panel-2); color: var(--text); }
-  nav a.on {
-    background: rgba(15,157,138,0.13);
-    border-color: rgba(15,157,138,0.38);
-    color: var(--text); font-weight: 650;
-  }
-
-  section { display: none; }
-  section.on { display: block; animation: fadeIn .18s ease; }
-  @keyframes fadeIn { from { transform: translateY(6px); opacity: 0; } }
-
-  h2 { font-size: 24px; font-weight: 700; margin-bottom: 6px; }
-  .lead { color: var(--muted); margin: 0 0 18px; font-size: 13px; max-width: 78ch; }
-
-  .card {
-    background: var(--panel); border: 1px solid var(--line);
-    border-radius: 16px; box-shadow: var(--shadow);
-    padding: 18px 20px; margin-bottom: 14px;
-  }
-  .card h3 { font-size: 16px; margin-bottom: 14px; }
-  .row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-
-  .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
-  .field label { font-size: 12.5px; color: var(--muted); font-weight: 600; }
-  input[type=text], input[type=number], select, textarea {
-    background: var(--panel-2); border: 1px solid var(--line);
-    border-radius: 8px; padding: 7px 10px; outline: none;
-    font: inherit; color: inherit; width: 100%;
-  }
-  input:focus, select:focus, textarea:focus {
-    border-color: var(--accent);
-    box-shadow: 0 0 0 3px rgba(15,157,138,0.22);
-  }
-  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
-
-  .switch { position: relative; width: 40px; height: 22px; flex: 0 0 40px; }
-  .switch input { opacity: 0; width: 0; height: 0; }
-  .switch span {
-    position: absolute; inset: 0; background: var(--line);
-    border-radius: 99px; transition: .2s; cursor: pointer;
-  }
-  .switch span::after {
-    content: ""; position: absolute; left: 3px; top: 3px;
-    width: 16px; height: 16px; background: #fff; border-radius: 50%;
-    transition: .2s; box-shadow: 0 1px 3px rgba(0,0,0,.3);
-  }
-  .switch input:checked + span { background: var(--accent); }
-  .switch input:checked + span::after { left: 21px; }
-
-  @media (max-width: 800px) {
-    .layout { grid-template-columns: 1fr; padding: 16px; }
-    nav { position: static; flex-direction: row; overflow-x: auto; }
-    .grid2 { grid-template-columns: 1fr; }
-    #phonebox header { flex-wrap: wrap; padding: 10px 16px; gap: 10px; }
-  }
+}
+:root[data-theme="dark"]{
+  --bg:#241530; --bg2:#3a1f33; --card:#33203f; --ink:#f6eafc; --soft:#c9b5d6;
+  --accent:#ff8fb1; --gold:#f2bd5e; --leaf:#8cc99a;
+}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{
+  margin:0;min-height:100%;
+  background:linear-gradient(160deg,var(--bg),var(--bg2));
+  color:var(--ink);
+  font-family:"PT Serif",Georgia,"Times New Roman",serif;
+  line-height:1.7;
+  display:flex;justify-content:center;
+}
+main{width:100%;max-width:560px;padding:32px 20px 48px;text-align:center}
+.flower{font-size:56px;line-height:1;margin-top:12px;animation:sway 4s ease-in-out infinite;transform-origin:50% 90%}
+@keyframes sway{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+h1{
+  font-family:"Marck Script","Segoe Script","Brush Script MT",cursive;
+  font-weight:400;font-size:clamp(40px,12vw,64px);line-height:1.1;
+  margin:12px 0 4px;color:var(--accent);
+}
+.sub{color:var(--soft);margin:0 0 28px;font-style:italic}
+button{
+  font:inherit;font-size:18px;cursor:pointer;
+  background:var(--accent);color:#fff;border:0;border-radius:999px;
+  padding:14px 28px;box-shadow:0 6px 18px rgba(184,68,107,.35);
+}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+#poem{display:none;margin-top:28px;text-align:left}
+#poem.open{display:block}
+.stanza{
+  background:var(--card);border-radius:18px;padding:18px 22px;margin:0 0 16px;
+  border-left:5px solid var(--gold);
+  opacity:0;transform:translateY(10px);
+  transition:opacity .6s ease,transform .6s ease;
+}
+#poem.open .stanza{opacity:1;transform:none}
+#poem.open .stanza:nth-child(2){transition-delay:.5s}
+#poem.open .stanza:nth-child(3){transition-delay:1s}
+.stanza p{margin:0}
+.sign{
+  margin:28px 0 0;text-align:right;color:var(--soft);
+  font-family:"Marck Script","Segoe Script",cursive;font-size:26px;
+}
+.hearts{margin-top:8px;font-size:28px;text-align:center}
+@media (prefers-reduced-motion:reduce){
+  .flower{animation:none}
+  .stanza{transition:none}
+}
 </style>
 </head>
-<body class="hide-cursor">
+<body>
+<main>
+  <div class="flower" aria-hidden="true">🌷</div>
+  <h1>С днём рождения,<br>бабушка Ольга!</h1>
+  <p class="sub">Для тебя есть тёплые слова</p>
+  <button id="open" type="button" aria-expanded="false" aria-controls="poem">Открыть поздравление</button>
 
-<!-- ВИДЕО-ОВЕРЛЕЙ -->
-<div id="videoOverlay">
-  <iframe
-    src="https://vk.ru/video_ext.php?oid=-231475011&id=456239813&hd=4&autoplay=1"
-    allow="autoplay; encrypted-media; fullscreen; picture-in-picture; screen-wake-lock;"
-    allowfullscreen>
-  </iframe>
-</div>
-
-<!-- ПРОЗРАЧНЫЙ СЛОЙ ПОВЕРХ IFRAME, ЧТОБЫ КУРСОР НЕ ПРОТЕКАЛ -->
-<div id="cursorShield"></div>
-
-<!-- ИНДИКАТОР БЛОКИРОВКИ -->
-<div id="lockBadge">
-  <span class="dot"></span>
-  <span>Курсор заблокирован — <b id="lockCount">15</b> сек</span>
-</div>
-
-<!-- ПАНЕЛЬ PHONEBOX -->
-<div id="phonebox">
-  <header>
-    <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%230f9d8a'%3E%3Crect width='24' height='24' rx='5'/%3E%3Ctext x='12' y='17' font-size='13' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'%3EP%3C/text%3E%3C/svg%3E" alt="">
-    <h1>PhoneBox</h1>
-    <span class="ver">v1.0.0</span>
-    <span class="pill on"><i></i>Phone connected</span>
-    <div class="spacer"></div>
-    <button class="btn">Revert</button>
-    <button class="btn primary">Save</button>
-  </header>
-
-  <div class="layout">
-    <nav id="nav">
-      <a class="on" data-section="pages">Pages</a>
-      <a data-section="shortcuts">Shortcuts</a>
-      <a data-section="rules">Rules</a>
-      <a data-section="webhooks">Webhooks</a>
-      <a data-section="general">General</a>
-      <a data-section="advanced">Advanced</a>
-    </nav>
-
-    <main>
-      <section id="pages" class="on">
-        <h2>Pages</h2>
-        <p class="lead">Each page is a 12 × 6 grid of widgets. Pick a page on the left, arrange its widgets on the phone below and set their options.</p>
-        <div class="card">
-          <h3>Page 1 — Home</h3>
-          <div class="grid2">
-            <div class="field"><label>Page name</label><input type="text" value="Home"></div>
-            <div class="field"><label>Widgets</label><input type="text" value="Clock, Weather, Media" readonly></div>
-          </div>
-        </div>
-      </section>
-
-      <section id="shortcuts">
-        <h2>Shortcuts</h2>
-        <p class="lead">The keys shown by Shortcut grid and Big button widgets.</p>
-        <div class="card">
-          <h3>Key editor</h3>
-          <div class="grid2">
-            <div class="field"><label>Label</label><input type="text" value="Mute"></div>
-            <div class="field"><label>Icon</label><input type="text" value="🔇"></div>
-          </div>
-        </div>
-      </section>
-
-      <section id="rules">
-        <h2>Rules</h2>
-        <p class="lead">Let the panel react to what happens on this computer.</p>
-        <div class="card">
-          <h3>Add a rule</h3>
-          <div class="row">
-            <button class="btn">Claude needs me</button>
-            <button class="btn">Music playing</button>
-          </div>
-        </div>
-      </section>
-
-      <section id="webhooks">
-        <h2>Webhooks</h2>
-        <div class="card">
-          <h3>Your webhook URL</h3>
-          <input type="text" value="http://localhost:8080/api/webhook" readonly>
-        </div>
-      </section>
-
-      <section id="general">
-        <h2>General</h2>
-        <div class="card">
-          <h3>Weather</h3>
-          <div class="grid2">
-            <div class="field"><label>City</label><input type="text" value="Tallinn"></div>
-            <div class="field"><label>Unit</label><select><option>Celsius (°C)</option><option>Fahrenheit (°F)</option></select></div>
-          </div>
-        </div>
-      </section>
-
-      <section id="advanced">
-        <h2>Advanced</h2>
-        <div class="card">
-          <h3>JSON settings</h3>
-          <textarea rows="8" spellcheck="false">{
-  "display": { "theme": "default" }
-}</textarea>
-        </div>
-      </section>
-    </main>
-  </div>
-</div>
-
+  <section id="poem" aria-live="polite">
+    <div class="stanza">
+      <p>Бабушка Оля, милая моя,<br>
+      С днём рождения поздравляю я!<br>
+      Ты добрее всех на целом свете,<br>
+      Рядом с тобой тепло и летом, и в ветер.</p>
+    </div>
+    <div class="stanza">
+      <p>Твои пирожки и тёплые руки<br>
+      Лечат от грусти и от скуки.<br>
+      Пусть здоровье будет крепким всегда,<br>
+      Пусть в доме радость живёт навсегда.</p>
+    </div>
+    <div class="stanza">
+      <p>Спасибо тебе, Ольга, за заботу и ласку,<br>
+      За мудрые речи и добрые сказки.<br>
+      Живи долго-долго, будь счастлива, бабуля,<br>
+      Тебя я люблю, моя Оленька дорогая, любимая!</p>
+    </div>
+    <div class="hearts" aria-hidden="true">💐 ❤️ 💐</div>
+    <p class="sign">Сделал Костя</p>
+  </section>
+</main>
 <script>
-(function () {
-  'use strict';
-
-  var videoOverlay = document.getElementById('videoOverlay');
-  var cursorShield = document.getElementById('cursorShield');
-  var lockBadge    = document.getElementById('lockBadge');
-  var lockCountEl  = document.getElementById('lockCount');
-  var phonebox     = document.getElementById('phonebox');
-
-  var LOCK_SECONDS = 15;
-  var remaining    = LOCK_SECONDS;
-
-  function hideCursor() {
-    document.body.style.cursor = 'none';
-    document.documentElement.style.cursor = 'none';
-    var all = document.querySelectorAll('*');
-    for (var i = 0; i < all.length; i++) {
-      all[i].style.cursor = 'none';
-    }
-  }
-
-  function showCursor() {
-    document.body.style.cursor = '';
-    document.documentElement.style.cursor = '';
-    var all = document.querySelectorAll('*');
-    for (var i = 0; i < all.length; i++) {
-      all[i].style.cursor = '';
-    }
-  }
-
-  hideCursor();
-
-  var timer = setInterval(function () {
-    remaining--;
-    if (remaining >= 0) {
-      lockCountEl.textContent = remaining;
-    }
-    if (remaining <= 0) {
-      clearInterval(timer);
-      finishLock();
-    }
-  }, 1000);
-
-  function finishLock() {
-    showCursor();
-    document.body.classList.remove('hide-cursor');
-
-    // убираем прозрачный слой
-    cursorShield.style.display = 'none';
-
-    lockBadge.classList.add('hidden');
-    videoOverlay.classList.add('hidden');
-    phonebox.classList.add('show');
-
-    setTimeout(function () {
-      var frame = videoOverlay.querySelector('iframe');
-      if (frame) {
-        frame.src = 'about:blank';
-        frame.remove();
-      }
-      videoOverlay.style.display = 'none';
-    }, 700);
-  }
-
-  /* навигация */
-  var navLinks = document.querySelectorAll('#nav a');
-  var sections = document.querySelectorAll('main section');
-
-  navLinks.forEach(function (link) {
-    link.addEventListener('click', function () {
-      var id = link.getAttribute('data-section');
-      navLinks.forEach(function (l) { l.classList.remove('on'); });
-      link.classList.add('on');
-      sections.forEach(function (s) {
-        s.classList.toggle('on', s.id === id);
-      });
-    });
+(function(){
+  var btn=document.getElementById('open'), poem=document.getElementById('poem');
+  btn.addEventListener('click',function(){
+    poem.classList.add('open');
+    btn.setAttribute('aria-expanded','true');
+    btn.style.display='none';
+    poem.scrollIntoView({behavior:'smooth',block:'start'});
   });
-
 })();
 </script>
 </body>
