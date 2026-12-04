@@ -2,13 +2,20 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Распиру</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#2481cc">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Распиру">
+<title>Распиру 2.0</title>
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
 --bg1:#d8ecfb;--bg2:#f6fafe;--card:#fff;--text:#1b2a41;--muted:#66788f;--accent:#c8323f;--ok:#2a8f68;--line:#dde7f1;--input:#f3f7fb;--banner:#fff4d6;--bannertext:#6b4e00;color-scheme:light}
 :root[data-theme="night"]{--bg1:#0b1230;--bg2:#17234d;--card:#1a2750;--text:#eef3ff;--muted:#a5b6dc;--accent:#ff6573;--ok:#4fd69c;--line:#2f3f75;--input:#111b3f;--banner:#3a3216;--bannertext:#ffe39a;color-scheme:dark}
-*{box-sizing:border-box}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea{-webkit-user-select:text;user-select:text}
+button{touch-action:manipulation}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;min-height:100vh;background:linear-gradient(180deg,var(--bg1),var(--bg2)) fixed;color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.45;transition:background .4s}
 #snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
@@ -87,11 +94,67 @@ small{color:var(--muted)}
 .stats b{display:block;font-size:24px;color:var(--accent)}
 @media(max-width:560px){nav button{flex-direction:column;gap:2px;font-size:11px;padding:8px 2px}}
 </style>
+<style>
+/* ===== Зимнее обновление 2.0: стеклянный стиль iOS ===== */
+:root{--bg1:#bfe0ff;--bg2:#eef7ff;--card:rgba(255,255,255,.6);--line:rgba(255,255,255,.65);--input:rgba(120,130,150,.14);--sheet:rgba(255,255,255,.94);--blue:#0a84ff}
+:root[data-theme="night"]{--bg1:#050a22;--bg2:#101d4a;--card:rgba(28,40,80,.55);--line:rgba(255,255,255,.13);--input:rgba(255,255,255,.08);--sheet:rgba(22,32,68,.96)}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,sans-serif}
+body::before{content:"";position:fixed;inset:-10%;z-index:0;pointer-events:none;background:radial-gradient(45% 35% at 15% 8%,rgba(90,200,250,.45),transparent),radial-gradient(40% 35% at 88% 18%,rgba(175,82,222,.35),transparent),radial-gradient(50% 40% at 50% 100%,rgba(52,199,89,.22),transparent);animation:aur 20s ease-in-out infinite alternate}
+@keyframes aur{to{transform:translate3d(-3%,3%,0) scale(1.08)}}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:4;box-shadow:inset 0 0 90px rgba(200,235,255,.5)}
+:root[data-theme="night"] body::after{box-shadow:inset 0 0 90px rgba(110,170,255,.2)}
+header{text-align:left;padding:22px 4px 12px}
+h1{font-size:42px;letter-spacing:-1.2px;background:linear-gradient(90deg,#5ac8fa,#0a84ff,#af52de);-webkit-background-clip:text;background-clip:text}
+#count{background:var(--card);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--line)}
+.card{border-radius:30px;backdrop-filter:blur(26px) saturate(180%);-webkit-backdrop-filter:blur(26px) saturate(180%);border:1px solid var(--line);box-shadow:0 10px 34px rgba(10,30,80,.14),inset 0 1px 0 rgba(255,255,255,.5)}
+nav{background:var(--card);backdrop-filter:blur(30px) saturate(190%);-webkit-backdrop-filter:blur(30px) saturate(190%);border:1px solid var(--line);box-shadow:0 14px 40px rgba(10,30,80,.28)}
+nav button{color:var(--muted);transition:transform .2s,background .25s}
+nav button.on{background:rgba(255,255,255,.92);color:var(--blue);box-shadow:0 4px 14px rgba(0,0,0,.14)}
+:root[data-theme="night"] nav button.on{background:rgba(255,255,255,.2);color:#fff}
+nav button:active,.btn:active,.chip:active{transform:scale(.95)}
+.btn{background:linear-gradient(180deg,#38a6ff,#0a84ff);border-radius:16px;box-shadow:0 6px 16px rgba(10,132,255,.35)}
+.btn.red{background:linear-gradient(180deg,#ff6b81,#ff375f);box-shadow:0 6px 16px rgba(255,55,95,.35)}
+.btn.ghost{background:var(--input);box-shadow:none}
+input,textarea{border:0;border-radius:16px;background:var(--input)}
+input:focus,textarea:focus{outline:2px solid var(--blue)}
+section:not(.hide){animation:sin .38s cubic-bezier(.2,.8,.2,1)}
+@keyframes sin{from{opacity:0;transform:translateY(12px) scale(.985)}}
+.island{display:flex;align-items:center;gap:12px;background:#000;color:#fff;border-radius:999px;padding:13px 20px;margin-bottom:14px;box-shadow:0 10px 28px rgba(0,0,0,.3)}
+.island i{width:10px;height:10px;border-radius:50%;background:#34c759;box-shadow:0 0 12px #34c759;flex:none}
+.island small{color:#a7b0c0}
+.swrow{display:flex;align-items:center;justify-content:space-between;gap:14px;cursor:pointer}
+.swrow small{display:block}
+input.sw{-webkit-appearance:none;appearance:none;width:56px;height:34px;padding:0;border-radius:99px;background:rgba(120,130,150,.4);position:relative;flex:none;transition:background .25s}
+input.sw::after{content:"";position:absolute;top:3px;left:3px;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.3);transition:left .25s}
+input.sw::before{content:"\2713";position:absolute;left:11px;top:6px;color:#fff;font-size:17px;font-weight:700;opacity:0;transition:opacity .2s}
+input.sw:checked{background:#34c759}
+input.sw:checked::after{left:25px}
+input.sw:checked::before{opacity:1}
+#sheet{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.4);display:flex;align-items:flex-end;justify-content:center}
+#sheet.hide{display:none}
+.sheetc{width:100%;max-width:520px;background:var(--sheet);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);border-radius:34px 34px 0 0;padding:12px 24px calc(24px + env(safe-area-inset-bottom,0px));animation:up .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes up{from{transform:translateY(100%)}}
+.grab{width:42px;height:5px;border-radius:9px;background:var(--muted);opacity:.5;margin:0 auto 16px}
+.sheetc h2{margin:0;font-size:26px}
+.sheetc ul{padding-left:20px;margin:14px 0 20px}
+.sheetc li{margin-bottom:8px}
+.sheetc .btn{width:100%;padding:14px}
+#deskbar{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:12px;z-index:40;display:flex;align-items:center;gap:10px;background:#000;color:#fff;border-radius:99px;padding:6px 6px 6px 16px;font-size:13px}
+#deskbar.hide{display:none}
+#deskbar button{border:0;border-radius:99px;background:#0a84ff;color:#fff;font:inherit;font-weight:600;padding:8px 14px;cursor:pointer}
+/* версия для компьютера */
+html.desktop .wrap{max-width:1040px;margin:0 auto;padding:56px 24px 40px 270px}
+html.desktop nav{left:24px;top:24px;bottom:24px;transform:none;width:226px;max-width:none;flex-direction:column;justify-content:flex-start;gap:6px;padding:14px;border-radius:30px}
+html.desktop nav button{flex:none;flex-direction:row;justify-content:flex-start;gap:12px;font-size:16px;padding:14px 16px;border-radius:20px}
+html.desktop section:not(.hide){display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+html.desktop .card{margin-bottom:0}
+html.desktop .island{grid-column:1/-1;margin-bottom:0}
+html.desktop h1{font-size:54px}
+</style>
 </head>
 <body>
 <canvas id="snow"></canvas>
 <div class="wrap">
-<div class="banner"><span class="badge">БЕТА</span><span>Демо-режим: сайт на этапе тестирования, в нём показаны примеры данных.</span></div>
 <div id="saverbar" class="banner hide"><span class="badge">ЭНЕРГИЯ</span><span>Режим энергосбережения: снег и анимации отключены, включена тёмная тема.</span></div>
 <header>
 <h1>Распиру</h1>
@@ -107,6 +170,7 @@ small{color:var(--muted)}
 </nav>
 
 <section id="plan">
+<div class="island" id="island"></div>
 <div class="card">
 <h2>Новое дело</h2>
 <div class="row">
@@ -172,7 +236,16 @@ small{color:var(--muted)}
 <div class="card">
 <h2>Синхронизация</h2>
 <p id="syncst" style="margin:0 0 6px;font-weight:600">Подключение...</p>
-<small>Дела и заметки сохраняются в аккаунте и появляются на всех устройствах, где вы вошли в тот же аккаунт.</small>
+<div id="lg1"><small>Войдите по почте: данные появятся на всех устройствах, где вы войдёте с этим адресом.</small><input type="email" id="lgmail" placeholder="Ваша почта" autocomplete="email" style="margin:8px 0"><button class="btn" id="lgsend">Отправить код на почту</button></div>
+<div id="lg2" class="hide"><small id="lgnote"></small><input type="text" id="lgcode" inputmode="numeric" placeholder="Код из письма" autocomplete="one-time-code" style="margin:8px 0"><div class="row"><button class="btn" id="lgok">Войти</button><button class="btn ghost" id="lgback">Другая почта</button></div></div>
+<div id="lg3" class="hide"><small id="lgwho"></small><br><button class="btn red" id="lgout" style="margin-top:8px">Выйти из аккаунта</button></div>
+</div>
+<div class="card">
+<label class="swrow"><span><b>Версия для компьютера</b><small>Поставьте галочку, чтобы открыть вид для компьютера. Сняли галочку, и всё вернётся обратно.</small></span><input type="checkbox" id="desktg" class="sw"></label>
+</div>
+<div class="card">
+<h2>Распиру 2.0 · Зима</h2>
+<button class="btn ghost" id="whatsnew">Что нового в обновлении</button>
 </div>
 <div class="card">
 <h2>Демо-данные</h2>
@@ -192,14 +265,22 @@ small{color:var(--muted)}
 <div class="tgf hide" id="tgform"><input type="text" id="tgin" placeholder="Сообщение" maxlength="500"><button class="btn" id="tgsend">Отправить</button></div>
 <div class="tgt" id="tgtabs"><button data-v="chats" class="on">Чаты</button><button data-v="set">Настройки</button></div>
 </div>
+<div id="deskbar" class="hide"><span>Версия для компьютера</span><button id="deskoff">Вернуть мобильную</button></div>
+<div id="sheet" class="hide"><div class="sheetc"><div class="grab"></div><h2>Зимнее обновление</h2><small>Распиру 2.0</small>
+<ul><li>Новый стеклянный дизайн в стиле iOS</li><li>Зимний фон с северным сиянием и морозной рамкой</li><li>Снегопад с порывами ветра</li><li>Виджет «Ближайшее дело» в стиле Dynamic Island</li><li>Версия для компьютера в настройках</li></ul>
+<button class="btn" id="sheetok">Готово</button></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
+/* === НАСТРОЙКА: вставьте данные из Supabase (Project Settings -> API) === */
+var SB_URL="ВСТАВЬТЕ_PROJECT_URL";
+var SB_KEY="ВСТАВЬТЕ_ANON_PUBLIC_KEY";
 var S={plan:[],notes:[],theme:'auto',snow:true,seeded:false,tg:null};
 function demoData(){
 var t=Date.now();
 S.plan=[{id:t+1,time:'09:00',text:'Попить чай',done:true},{id:t+2,time:'14:00',text:'Нарядить ёлку',done:false},{id:t+3,time:'18:00',text:'Приготовить оливье',done:false},{id:t+4,time:'23:59',text:'Встретить Новый год',done:false}];
 S.notes=[{id:t+5,title:'Подарки (пример)',text:'Маме — шарф\nПапе — книга\nДругу — открытка'}];
 }
-function load(){try{var r=localStorage.getItem('ny26');if(r){var d=JSON.parse(r);S.plan=d.plan||[];S.notes=d.notes||[];S.theme=d.theme||'auto';S.snow=d.snow!==false;S.seeded=!!d.seeded;S.ts=d.ts||0;S.nick=d.nick||'';S.tg=d.tg||null}}catch(e){}
+function load(){try{var r=localStorage.getItem('ny26');if(r){var d=JSON.parse(r);S.plan=d.plan||[];S.notes=d.notes||[];S.theme=d.theme||'auto';S.snow=d.snow!==false;S.seeded=!!d.seeded;S.ts=d.ts||0;S.nick=d.nick||'';S.tg=d.tg||null;S.desktop=!!d.desktop;S.seenW=!!d.seenW}}catch(e){}
 if(!S.seeded){demoData();S.seeded=true;S.ts=0;persist()}}
 var tgv='chats',tgc=null;
 function tgData(){if(!S.tg)S.tg={notif:true,chats:[{id:1,name:'Мама',msgs:[{me:false,text:'Привет! Как дела?'}]},{id:2,name:'Друзья',msgs:[{me:false,text:'Идём гулять завтра?'}]},{id:3,name:'Избранное',msgs:[]}]}}
@@ -324,25 +405,57 @@ if(document.activeElement!==$('nick'))$('nick').value=S.nick||'';
 }
 function persist(){try{localStorage.setItem('ny26',JSON.stringify(S))}catch(e){}}
 function save(){S.ts=Date.now();persist();push();renderProfile()}
-function setSync(k){var m={wait:'Подключение...',on:'Включена: данные синхронизируются',off:'Не подключена: данные только на этом устройстве. Войдите в аккаунт, чтобы включить синхронизацию.',err:'Ошибка синхронизации. Данные сохранены на устройстве.'};var e=document.getElementById('syncst');if(e)e.textContent=m[k]||m.off}
+function setSync(k){var m={wait:'Подключение...',on:'Включена: данные синхронизируются',off:'Данные хранятся на этом устройстве.',err:'Ошибка синхронизации. Данные сохранены на устройстве.'};var e=document.getElementById('syncst');if(e)e.textContent=m[k]||m.off}
 function push(){if(!cloud)return;clearTimeout(pushT);pushT=setTimeout(function(){cloud.set({json:JSON.stringify({plan:S.plan,notes:S.notes,theme:S.theme,snow:S.snow,nick:S.nick||'',tg:S.tg||null,ts:S.ts})}).then(function(){setSync('on')}).catch(function(){setSync('err')})},600)}
 function applyRemote(r){S.plan=r.plan||[];S.notes=r.notes||[];S.theme=r.theme||'auto';S.snow=r.snow!==false;S.nick=r.nick||'';S.tg=r.tg||null;S.ts=r.ts||0;persist();renderProfile();if(!$('tg').classList.contains('hide'))tgRender();applyTheme();renderPlan();renderNotes();var rd=document.querySelector('input[name=th][value='+S.theme+']');if(rd)rd.checked=true;$('snowtg').checked=S.snow}
-async function initCloud(){
-if(!window.claude||!claude.use){setSync('off');return}
+var sb=null,uid=null,pollT=null,pendMail='';
+function sbReady(){return !!window.supabase&&SB_URL.indexOf('http')===0&&SB_KEY.length>20}
+function loginView(n){[1,2,3].forEach(function(i){$('lg'+i).classList.toggle('hide',i!==n)})}
+async function pull(){
+if(!sb||!uid)return;
 try{
-var u=await claude.use('user'),db=await claude.use('db');
-if(!u||!db){setSync('off');return}
-var id=await u.id();if(!id){setSync('off');return}
-try{var m=await u.me();who=(m&&m.name)||''}catch(e){}
-cloud=db.collection('data/users/'+id).doc('state');
+var r=await sb.from('user_data').select('data').eq('user_id',uid).maybeSingle();
+if(r.error){setSync('err');return}
+var rem=r.data&&r.data.data;
+if(!rem){if(S.ts)push();return}
+if((rem.ts||0)>(S.ts||0))applyRemote(rem);else if((rem.ts||0)<(S.ts||0))push();
+setSync('on');
+}catch(e){setSync('err')}
+}
+async function startSync(user){
+uid=user.id;
+cloud={set:function(o){return sb.from('user_data').upsert({user_id:uid,data:JSON.parse(o.json),updated_at:new Date().toISOString()}).then(function(r){if(r.error)throw r.error})}};
+$('lgwho').textContent='Вы вошли как '+(user.email||'');loginView(3);
 setSync('on');renderProfile();
-cloud.onSnapshot(function(s){
-if(s.metadata&&s.metadata.hasPendingWrites)return;
-if(!s.exists){if(S.ts)push();return}
-var r;try{r=JSON.parse(s.data().json)}catch(e){return}
-if((r.ts||0)>(S.ts||0))applyRemote(r);else if((r.ts||0)<(S.ts||0))push();
-},function(){setSync('err')});
-}catch(e){setSync('off')}
+await pull();
+clearInterval(pollT);pollT=setInterval(pull,15000);
+}
+async function initCloud(){
+if(!sbReady()){setSync('off');return}
+try{
+sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
+var r=await sb.auth.getSession();
+if(r.data&&r.data.session)await startSync(r.data.session.user);else setSync('off');
+}catch(e){setSync('err')}
+}
+function initLogin(){
+$('lgsend').onclick=async function(){
+if(!sbReady()){alert('Сначала вставьте SB_URL и SB_KEY в начале скрипта (см. инструкцию).');return}
+var em=$('lgmail').value.trim();if(em.indexOf('@')<1)return;
+var r=await sb.auth.signInWithOtp({email:em,options:{shouldCreateUser:true}});
+if(r.error){alert('Ошибка: '+r.error.message);return}
+pendMail=em;$('lgnote').textContent='Код отправлен на '+em+'. Проверьте почту (и папку Спам).';loginView(2);
+};
+$('lgok').onclick=async function(){
+var r=await sb.auth.verifyOtp({email:pendMail,token:$('lgcode').value.trim(),type:'email'});
+if(r.error){alert('Неверный код: '+r.error.message);return}
+await startSync(r.data.user);
+};
+$('lgback').onclick=function(){loginView(1)};
+$('lgout').onclick=async function(){
+try{await sb.auth.signOut()}catch(e){}
+cloud=null;uid=null;clearInterval(pollT);setSync('off');renderProfile();loginView(1);
+};
 }
 function $(i){return document.getElementById(i)}
 function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
@@ -357,13 +470,13 @@ var cv=$('snow'),cx=cv.getContext('2d'),fl=[],W=0,H=0;
 function size(){W=cv.width=innerWidth;H=cv.height=innerHeight}
 function mk(top){return{x:Math.random()*W,y:top?-10:Math.random()*H,r:1.5+Math.random()*3,v:.5+Math.random()*1.2,s:Math.random()*6.28}}
 function initSnow(){size();fl=[];for(var i=0;i<80;i++)fl.push(mk(false))}
-function tick(){
+function tick(){wind=Math.sin(Date.now()/4000)*1.2;
 cx.clearRect(0,0,W,H);
 if(S.snow&&!saverOn()){
 cx.fillStyle='#fff';cx.shadowColor='rgba(70,120,190,.55)';cx.shadowBlur=4;
 fl.forEach(function(f){
-f.y+=f.v;f.s+=.02;f.x+=Math.sin(f.s)*.6;
-if(f.y>H+10)Object.assign(f,mk(true));
+f.y+=f.v;f.s+=.02;f.x+=Math.sin(f.s)*.6+wind*f.r*.15;
+if(f.y>H+10)Object.assign(f,mk(true));if(f.x>W+10)f.x=-10;else if(f.x<-10)f.x=W+10;
 cx.beginPath();cx.arc(f.x,f.y,f.r,0,6.28);cx.fill();
 });
 }
@@ -428,7 +541,32 @@ applyTheme();renderPlan();renderNotes();countdown();initSnow();tick();
 setInterval(function(){applyTheme();countdown()},60000);
 $('nsave').onclick=function(){S.nick=$('nick').value.trim();save()};
 renderProfile();
-initCloud();initAI();
+initCloud();initAI();initLogin();winterInit();
+var wind=0;
+function applyDesk(){
+var on=!!S.desktop;
+document.documentElement.classList.toggle('desktop',on);
+$('desktg').checked=on;$('deskbar').classList.toggle('hide',!on);
+var vp=document.querySelector('meta[name=viewport]');
+if(vp){if(on){if(!vp.dataset.o)vp.dataset.o=vp.content;vp.content='width=1100, initial-scale=1'}else if(vp.dataset.o){vp.content=vp.dataset.o}}
+}
+function renderIsland(){
+var el=$('island');if(!el)return;
+var n=new Date(),hm=('0'+n.getHours()).slice(-2)+':'+('0'+n.getMinutes()).slice(-2);
+var open=S.plan.filter(function(p){return !p.done}).sort(function(a,b){return a.time<b.time?-1:1});
+var nx=open.filter(function(p){return p.time>=hm})[0]||open[0];
+el.innerHTML=nx?'<i></i><div><small>Ближайшее дело</small><br><b>'+esc(nx.time)+' · '+esc(nx.text)+'</b></div>':'<i></i><div><b>Все дела выполнены</b></div>';
+}
+var _rp=renderPlan;renderPlan=function(){_rp();renderIsland()};
+function winterInit(){
+$('desktg').onchange=function(){S.desktop=this.checked;persist();applyDesk()};
+$('deskoff').onclick=function(){S.desktop=false;persist();applyDesk()};
+$('whatsnew').onclick=function(){$('sheet').classList.remove('hide')};
+$('sheetok').onclick=function(){$('sheet').classList.add('hide');S.seenW=true;persist()};
+applyDesk();renderIsland();setInterval(renderIsland,60000);
+if(!S.seenW)setTimeout(function(){$('sheet').classList.remove('hide')},700);
+document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('button,label')&&navigator.vibrate)navigator.vibrate(8)});
+}
 </script>
 </body>
-</html>
+                         </html>
