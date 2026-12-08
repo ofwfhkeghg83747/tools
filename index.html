@@ -1,572 +1,1161 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#2481cc">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Распиру">
-<title>Распиру 2.0</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart TV</title>
 <style>
-:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
---bg1:#d8ecfb;--bg2:#f6fafe;--card:#fff;--text:#1b2a41;--muted:#66788f;--accent:#c8323f;--ok:#2a8f68;--line:#dde7f1;--input:#f3f7fb;--banner:#fff4d6;--bannertext:#6b4e00;color-scheme:light}
-:root[data-theme="night"]{--bg1:#0b1230;--bg2:#17234d;--card:#1a2750;--text:#eef3ff;--muted:#a5b6dc;--accent:#ff6573;--ok:#4fd69c;--line:#2f3f75;--input:#111b3f;--banner:#3a3216;--bannertext:#ffe39a;color-scheme:dark}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-input,textarea{-webkit-user-select:text;user-select:text}
-button{touch-action:manipulation}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;min-height:100vh;background:linear-gradient(180deg,var(--bg1),var(--bg2)) fixed;color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.45;transition:background .4s}
-#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
-.wrap{position:relative;z-index:2;max-width:560px;margin:0 auto;padding:16px 16px 110px}
-.banner{display:flex;gap:10px;align-items:center;background:var(--banner);color:var(--bannertext);border-radius:12px;padding:10px 14px;font-size:13px;margin-bottom:16px}
-.badge{background:var(--accent);color:#fff;font-weight:700;font-size:11px;letter-spacing:.8px;padding:3px 8px;border-radius:6px;white-space:nowrap}
-header{padding:14px 0 18px;text-align:center}
-h1{margin:0;font-size:36px;font-weight:800;letter-spacing:-.5px;background:linear-gradient(90deg,#e63946,#2a6fd6);-webkit-background-clip:text;background-clip:text;color:transparent}
-#count{display:inline-block;margin-top:10px;padding:6px 14px;border-radius:99px;background:var(--card);color:var(--text);font-size:13px;font-weight:600;box-shadow:0 4px 14px rgba(20,40,80,.12)}
-nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));width:calc(100% - 32px);max-width:528px;z-index:10;display:flex;gap:4px;background:var(--card);padding:6px;border-radius:999px;border:1px solid var(--line);box-shadow:0 8px 24px rgba(20,40,80,.22)}
-nav button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:999px;padding:12px 4px;background:none;color:var(--muted);font:inherit;font-weight:600;font-size:14px;cursor:pointer}
-nav button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-nav button.on{background:linear-gradient(135deg,#e63946,#ff7b54);color:#fff;box-shadow:0 4px 12px rgba(230,57,70,.4)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;margin-bottom:14px;box-shadow:0 8px 24px rgba(20,40,80,.1)}
-.card h2{margin:0 0 10px;font-size:16px}
-.row{display:flex;gap:8px;flex-wrap:wrap}
-input,textarea{font:inherit;color:var(--text);background:var(--input);border:1px solid var(--line);border-radius:10px;padding:10px;width:100%}
-input:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:0}
-input[type=time]{width:auto}
-.row input[type=text]{flex:1;min-width:130px}
-.btn{background:linear-gradient(135deg,#2a9d6f,#48c78e);color:#fff;border:0;border-radius:12px;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer;box-shadow:0 3px 10px rgba(42,157,111,.3)}
-.btn.red{background:var(--accent)}
-.btn.ghost{background:none;color:var(--text);border:1px solid var(--line)}
-.item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
-.item:last-child{border:0}
-.item input{width:20px;height:20px;padding:0;accent-color:var(--ok)}
-.item .t{font-weight:700;color:var(--accent);min-width:54px}
-.item .x{flex:1;word-break:break-word}
-.item.done .x{text-decoration:line-through;color:var(--muted)}
-.del{background:none;border:0;color:var(--muted);font-size:20px;cursor:pointer}
-.empty{color:var(--muted);text-align:center;padding:12px}
-.note{border-bottom:1px solid var(--line);padding:10px 0}
-.note:last-child{border:0}
-.note b{display:block}
-.note p{margin:4px 0;white-space:pre-wrap;word-break:break-word}
-.note .del{font-size:14px;padding:0}
-.themes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.themes label{cursor:pointer;text-align:center}
-.themes input{position:absolute;opacity:0;width:0;height:0}
-.themes div{border:2px solid var(--line);border-radius:12px;padding:12px 4px;font-weight:600;font-size:14px}
-.themes input:checked+div{border-color:var(--accent);background:var(--input)}
-.chk{display:flex;gap:10px;align-items:center;cursor:pointer}
-.chk input{width:20px;height:20px;padding:0}
-small{color:var(--muted)}
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
-.chip{border:1px solid var(--line);background:var(--input);color:var(--text);border-radius:99px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
-.saver *{transition:none!important;animation:none!important}
-.dots span{display:inline-block;width:6px;height:6px;margin:0 2px;border-radius:50%;background:var(--muted);animation:bl 1s infinite}
-.dots span:nth-child(2){animation-delay:.2s}.dots span:nth-child(3){animation-delay:.4s}
-@keyframes bl{0%,80%,100%{opacity:.25}40%{opacity:1}}
-.hide{display:none}
-#tg{position:fixed;inset:0;z-index:30;background:var(--card);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
-#tg.hide{display:none}
-.tgh{display:flex;align-items:center;gap:10px;background:#2481cc;color:#fff;padding:12px 14px}
-.tgh button{background:none;border:0;color:#fff;font-size:26px;cursor:pointer;line-height:1;padding:0 6px}
-.tgh b{font-size:17px;flex:1}
-.tgn{background:var(--banner);color:var(--bannertext);font-size:12px;padding:6px 14px}
-.tgb{flex:1;overflow:auto}
-.tgc{display:flex;gap:12px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line);cursor:pointer}
-.tga{width:46px;height:46px;border-radius:50%;background:#2481cc;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}
-.tgc div{min-width:0}
-.tgc small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.msgs{display:flex;flex-direction:column;gap:6px;padding:12px}
-.m{max-width:78%;padding:8px 12px;border-radius:16px;background:var(--input);word-break:break-word}
-.m.me{align-self:flex-end;background:#2481cc;color:#fff}
-.tgf{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}
-.tgf.hide{display:none}
-.tgt{display:flex;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
-.tgt.hide{display:none}
-.tgt button{flex:1;padding:12px;background:none;border:0;color:var(--muted);font:inherit;font-weight:600;cursor:pointer}
-.tgt button.on{color:#2481cc}
-.av{width:84px;height:84px;border-radius:50%;background:var(--accent);color:#fff;font-size:36px;font-weight:700;display:flex;align-items:center;justify-content:center;margin:0 auto 10px}
-.pc{text-align:center}
-.pc h3{margin:0;font-size:20px}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
-.stats b{display:block;font-size:24px;color:var(--accent)}
-@media(max-width:560px){nav button{flex-direction:column;gap:2px;font-size:11px;padding:8px 2px}}
-</style>
-<style>
-/* ===== Зимнее обновление 2.0: стеклянный стиль iOS ===== */
-:root{--bg1:#bfe0ff;--bg2:#eef7ff;--card:rgba(255,255,255,.6);--line:rgba(255,255,255,.65);--input:rgba(120,130,150,.14);--sheet:rgba(255,255,255,.94);--blue:#0a84ff}
-:root[data-theme="night"]{--bg1:#050a22;--bg2:#101d4a;--card:rgba(28,40,80,.55);--line:rgba(255,255,255,.13);--input:rgba(255,255,255,.08);--sheet:rgba(22,32,68,.96)}
-body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,sans-serif}
-body::before{content:"";position:fixed;inset:-10%;z-index:0;pointer-events:none;background:radial-gradient(45% 35% at 15% 8%,rgba(90,200,250,.45),transparent),radial-gradient(40% 35% at 88% 18%,rgba(175,82,222,.35),transparent),radial-gradient(50% 40% at 50% 100%,rgba(52,199,89,.22),transparent);animation:aur 20s ease-in-out infinite alternate}
-@keyframes aur{to{transform:translate3d(-3%,3%,0) scale(1.08)}}
-body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:4;box-shadow:inset 0 0 90px rgba(200,235,255,.5)}
-:root[data-theme="night"] body::after{box-shadow:inset 0 0 90px rgba(110,170,255,.2)}
-header{text-align:left;padding:22px 4px 12px}
-h1{font-size:42px;letter-spacing:-1.2px;background:linear-gradient(90deg,#5ac8fa,#0a84ff,#af52de);-webkit-background-clip:text;background-clip:text}
-#count{background:var(--card);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--line)}
-.card{border-radius:30px;backdrop-filter:blur(26px) saturate(180%);-webkit-backdrop-filter:blur(26px) saturate(180%);border:1px solid var(--line);box-shadow:0 10px 34px rgba(10,30,80,.14),inset 0 1px 0 rgba(255,255,255,.5)}
-nav{background:var(--card);backdrop-filter:blur(30px) saturate(190%);-webkit-backdrop-filter:blur(30px) saturate(190%);border:1px solid var(--line);box-shadow:0 14px 40px rgba(10,30,80,.28)}
-nav button{color:var(--muted);transition:transform .2s,background .25s}
-nav button.on{background:rgba(255,255,255,.92);color:var(--blue);box-shadow:0 4px 14px rgba(0,0,0,.14)}
-:root[data-theme="night"] nav button.on{background:rgba(255,255,255,.2);color:#fff}
-nav button:active,.btn:active,.chip:active{transform:scale(.95)}
-.btn{background:linear-gradient(180deg,#38a6ff,#0a84ff);border-radius:16px;box-shadow:0 6px 16px rgba(10,132,255,.35)}
-.btn.red{background:linear-gradient(180deg,#ff6b81,#ff375f);box-shadow:0 6px 16px rgba(255,55,95,.35)}
-.btn.ghost{background:var(--input);box-shadow:none}
-input,textarea{border:0;border-radius:16px;background:var(--input)}
-input:focus,textarea:focus{outline:2px solid var(--blue)}
-section:not(.hide){animation:sin .38s cubic-bezier(.2,.8,.2,1)}
-@keyframes sin{from{opacity:0;transform:translateY(12px) scale(.985)}}
-.island{display:flex;align-items:center;gap:12px;background:#000;color:#fff;border-radius:999px;padding:13px 20px;margin-bottom:14px;box-shadow:0 10px 28px rgba(0,0,0,.3)}
-.island i{width:10px;height:10px;border-radius:50%;background:#34c759;box-shadow:0 0 12px #34c759;flex:none}
-.island small{color:#a7b0c0}
-.swrow{display:flex;align-items:center;justify-content:space-between;gap:14px;cursor:pointer}
-.swrow small{display:block}
-input.sw{-webkit-appearance:none;appearance:none;width:56px;height:34px;padding:0;border-radius:99px;background:rgba(120,130,150,.4);position:relative;flex:none;transition:background .25s}
-input.sw::after{content:"";position:absolute;top:3px;left:3px;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.3);transition:left .25s}
-input.sw::before{content:"\2713";position:absolute;left:11px;top:6px;color:#fff;font-size:17px;font-weight:700;opacity:0;transition:opacity .2s}
-input.sw:checked{background:#34c759}
-input.sw:checked::after{left:25px}
-input.sw:checked::before{opacity:1}
-#sheet{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.4);display:flex;align-items:flex-end;justify-content:center}
-#sheet.hide{display:none}
-.sheetc{width:100%;max-width:520px;background:var(--sheet);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);border-radius:34px 34px 0 0;padding:12px 24px calc(24px + env(safe-area-inset-bottom,0px));animation:up .45s cubic-bezier(.2,.8,.2,1)}
-@keyframes up{from{transform:translateY(100%)}}
-.grab{width:42px;height:5px;border-radius:9px;background:var(--muted);opacity:.5;margin:0 auto 16px}
-.sheetc h2{margin:0;font-size:26px}
-.sheetc ul{padding-left:20px;margin:14px 0 20px}
-.sheetc li{margin-bottom:8px}
-.sheetc .btn{width:100%;padding:14px}
-#deskbar{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:12px;z-index:40;display:flex;align-items:center;gap:10px;background:#000;color:#fff;border-radius:99px;padding:6px 6px 6px 16px;font-size:13px}
-#deskbar.hide{display:none}
-#deskbar button{border:0;border-radius:99px;background:#0a84ff;color:#fff;font:inherit;font-weight:600;padding:8px 14px;cursor:pointer}
-/* версия для компьютера */
-html.desktop .wrap{max-width:1040px;margin:0 auto;padding:56px 24px 40px 270px}
-html.desktop nav{left:24px;top:24px;bottom:24px;transform:none;width:226px;max-width:none;flex-direction:column;justify-content:flex-start;gap:6px;padding:14px;border-radius:30px}
-html.desktop nav button{flex:none;flex-direction:row;justify-content:flex-start;gap:12px;font-size:16px;padding:14px 16px;border-radius:20px}
-html.desktop section:not(.hide){display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
-html.desktop .card{margin-bottom:0}
-html.desktop .island{grid-column:1/-1;margin-bottom:0}
-html.desktop h1{font-size:54px}
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%;
+    overflow: hidden;
+    background: #000;
+    font-family: 'SF Pro Display', -apple-system, 'Segoe UI', Roboto, sans-serif;
+    color: #fff;
+    cursor: none;
+    user-select: none;
+  }
+
+  /* ============================================================
+     TV ОБОЛОЧКА (16:9 с чёрными полями)
+     ============================================================ */
+  .tv-frame {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #000;
+  }
+
+  .tv-screen {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    max-width: calc(100vh * 16 / 9);
+    max-height: calc(100vw * 9 / 16);
+    aspect-ratio: 16 / 9;
+    background: #0a0e17;
+    overflow: hidden;
+    font-size: min(1.5vw, 2vh);
+  }
+
+  /* Сканлайны CRT */
+  .tv-screen::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent 0,
+      transparent 2px,
+      rgba(0, 0, 0, 0.15) 2px,
+      rgba(0, 0, 0, 0.15) 3px
+    );
+    pointer-events: none;
+    z-index: 100;
+  }
+
+  /* ============================================================
+     ЭКРАН 1: ОБЫЧНЫЙ SMART TV
+     ============================================================ */
+  .smarttv {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 20% 30%, rgba(50, 100, 200, 0.3), transparent 60%),
+      radial-gradient(ellipse 60% 50% at 80% 70%, rgba(150, 50, 200, 0.2), transparent 60%),
+      linear-gradient(135deg, #0f1629 0%, #1a2540 50%, #0a1220 100%);
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    transition: opacity 0.4s;
+  }
+
+  .smarttv.hacked {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* Верхняя панель — время и иконки */
+  .tv-topbar {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 2.5vh 3vw;
+    z-index: 5;
+  }
+
+  .tv-time {
+    font-size: 2.8vw;
+    font-weight: 300;
+    letter-spacing: -0.02em;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.5);
+  }
+
+  .tv-time .date {
+    display: block;
+    font-size: 1vw;
+    opacity: 0.6;
+    margin-top: 0.2vh;
+    letter-spacing: 0.05em;
+    font-weight: 400;
+  }
+
+  .tv-status {
+    display: flex;
+    align-items: center;
+    gap: 1.5vw;
+    font-size: 1.1vw;
+    opacity: 0.85;
+  }
+
+  .tv-status .wifi-icon {
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 1.4vw;
+  }
+  .tv-status .wifi-icon span {
+    background: #fff;
+    width: 3px;
+    border-radius: 1px;
+    animation: wifiWave 1.5s ease-in-out infinite;
+  }
+  .tv-status .wifi-icon span:nth-child(1) { height: 30%; animation-delay: 0s; }
+  .tv-status .wifi-icon span:nth-child(2) { height: 55%; animation-delay: 0.15s; }
+  .tv-status .wifi-icon span:nth-child(3) { height: 80%; animation-delay: 0.3s; }
+  .tv-status .wifi-icon span:nth-child(4) { height: 100%; animation-delay: 0.45s; }
+  @keyframes wifiWave {
+    0%, 100% { opacity: 0.4; }
+    50% { opacity: 1; }
+  }
+
+  .tv-status .battery-icon {
+    width: 2.5vw;
+    height: 1.2vw;
+    border: 1.5px solid #fff;
+    border-radius: 3px;
+    position: relative;
+    padding: 2px;
+  }
+  .tv-status .battery-icon::after {
+    content: '';
+    position: absolute;
+    right: -4px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 3px;
+    height: 40%;
+    background: #fff;
+    border-radius: 0 1px 1px 0;
+  }
+  .tv-status .battery-icon .fill {
+    height: 100%;
+    width: 100%;
+    background: #4ade80;
+    border-radius: 1px;
+  }
+
+  /* Центр — приветствие */
+  .tv-hero {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 0 5vw;
+    text-align: center;
+    margin-bottom: 15vh;
+  }
+
+  .tv-greeting {
+    font-size: 1.2vw;
+    opacity: 0.5;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    margin-bottom: 1.5vh;
+  }
+
+  .tv-logo {
+    font-size: 4.5vw;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    background: linear-gradient(135deg, #fff 0%, #a8b8ff 50%, #7a8bff 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 1vh;
+    text-shadow: 0 4px 20px rgba(100,130,255,0.3);
+  }
+
+  .tv-subtitle {
+    font-size: 1.1vw;
+    opacity: 0.6;
+    max-width: 40vw;
+    line-height: 1.4;
+  }
+
+  /* Нижняя панель — приложения */
+  .tv-apps-bar {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    padding: 0 3vw 3vh;
+    z-index: 5;
+  }
+
+  .tv-section-label {
+    font-size: 0.95vw;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    opacity: 0.5;
+    margin-bottom: 1.5vh;
+    padding-left: 0.5vw;
+  }
+
+  .tv-apps {
+    display: flex;
+    gap: 1.5vw;
+    align-items: flex-end;
+  }
+
+  .tv-app {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1vh;
+    width: 8vw;
+    transition: transform 0.2s;
+    position: relative;
+  }
+
+  .tv-app .app-icon {
+    width: 6vw;
+    height: 6vw;
+    max-width: 90px;
+    max-height: 90px;
+    border-radius: 1.2vw;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2vw;
+    font-weight: 800;
+    color: #fff;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+    transition: transform 0.2s, box-shadow 0.2s;
+    position: relative;
+  }
+
+  .tv-app .app-icon::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.3);
+  }
+
+  .tv-app.focused .app-icon {
+    transform: scale(1.12);
+    box-shadow: 0 12px 40px rgba(100,150,255,0.6), 0 0 0 3px rgba(255,255,255,0.95), 0 0 0 8px rgba(100,150,255,0.3);
+  }
+
+  .tv-app .app-name {
+    font-size: 0.85vw;
+    opacity: 0.7;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    width: 100%;
+  }
+
+  .tv-app.focused .app-name {
+    opacity: 1;
+  }
+
+  .app-youtube { background: linear-gradient(135deg, #ff0000, #cc0000); }
+  .app-netflix { background: linear-gradient(135deg, #e50914, #a00610); }
+  .app-kinopoisk { background: linear-gradient(135deg, #ff5500, #ff8800); }
+  .app-wink { background: linear-gradient(135deg, #00aaee, #0077cc); }
+  .app-alice { background: linear-gradient(135deg, #6c3ce9, #a855f7); }
+  .app-browser { background: linear-gradient(135deg, #2b8fff, #1466cc); }
+
+  /* ============================================================
+     ЭКРАН 2: ХАКЕР / УЖАС
+     ============================================================ */
+  .horror {
+    position: absolute;
+    inset: 0;
+    background: #000;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.5s;
+    font-family: 'Courier New', monospace;
+  }
+
+  .horror.active {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  /* Кровь сверху */
+  .blood-drips {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 100%;
+    background:
+      radial-gradient(ellipse 2% 55% at 5% 0%, rgba(120,0,0,0.9) 0%, transparent 82%),
+      radial-gradient(ellipse 2.5% 70% at 12% 0%, rgba(160,0,0,0.95) 0%, transparent 82%),
+      radial-gradient(ellipse 1.8% 45% at 19% 0%, rgba(100,0,0,0.85) 0%, transparent 78%),
+      radial-gradient(ellipse 2.2% 62% at 27% 0%, rgba(140,0,0,0.9) 0%, transparent 82%),
+      radial-gradient(ellipse 3% 50% at 35% 0%, rgba(180,0,0,0.9) 0%, transparent 80%),
+      radial-gradient(ellipse 2% 72% at 43% 0%, rgba(130,0,0,0.9) 0%, transparent 82%),
+      radial-gradient(ellipse 2.4% 42% at 51% 0%, rgba(110,0,0,0.85) 0%, transparent 78%),
+      radial-gradient(ellipse 2.6% 65% at 60% 0%, rgba(150,0,0,0.9) 0%, transparent 80%),
+      radial-gradient(ellipse 2% 38% at 68% 0%, rgba(100,0,0,0.85) 0%, transparent 78%),
+      radial-gradient(ellipse 2.3% 68% at 76% 0%, rgba(170,0,0,0.9) 0%, transparent 82%),
+      radial-gradient(ellipse 2.7% 55% at 84% 0%, rgba(140,0,0,0.9) 0%, transparent 80%),
+      radial-gradient(ellipse 2.1% 73% at 92% 0%, rgba(160,0,0,0.9) 0%, transparent 82%);
+    filter: blur(2px);
+    z-index: 1;
+    pointer-events: none;
+    animation: bloodDrip 8s ease-in-out infinite alternate;
+  }
+  @keyframes bloodDrip {
+    0% { transform: translateY(-2px) scaleY(1); opacity: 0.85; }
+    100% { transform: translateY(1px) scaleY(1.04); opacity: 1; }
+  }
+
+  .blood-pool {
+    position: absolute;
+    bottom: -10vh; left: -10%;
+    width: 120%; height: 25vh;
+    background:
+      radial-gradient(ellipse 30% 90% at 15% 100%, rgba(80,0,0,0.95), transparent 70%),
+      radial-gradient(ellipse 25% 95% at 35% 100%, rgba(110,0,0,0.95), transparent 70%),
+      radial-gradient(ellipse 35% 85% at 55% 100%, rgba(90,0,0,0.95), transparent 70%),
+      radial-gradient(ellipse 30% 92% at 75% 100%, rgba(120,0,0,0.95), transparent 70%),
+      radial-gradient(ellipse 25% 88% at 90% 100%, rgba(80,0,0,0.95), transparent 70%);
+    filter: blur(10px);
+    z-index: 1;
+    pointer-events: none;
+    animation: poolPulse 6s ease-in-out infinite alternate;
+  }
+  @keyframes poolPulse {
+    0%, 100% { transform: scaleY(1); }
+    50% { transform: scaleY(1.08); }
+  }
+
+  .drop {
+    position: absolute;
+    top: -30px;
+    width: 0.4vw;
+    min-width: 4px;
+    background: linear-gradient(180deg, #600000, #ff0000);
+    border-radius: 0 0 50% 50%;
+    box-shadow: 0 0 15px rgba(200,0,0,0.8);
+    z-index: 2;
+    animation: dropFall linear infinite;
+  }
+  @keyframes dropFall {
+    0% { top: -30px; opacity: 0; }
+    3% { opacity: 1; }
+    97% { opacity: 1; }
+    100% { top: 100vh; opacity: 0; }
+  }
+
+  /* Шум / глитч */
+  .noise-overlay {
+    position: absolute;
+    inset: 0;
+    background-image:
+      repeating-linear-gradient(0deg, rgba(255,255,255,0.05) 0px, rgba(255,255,255,0.05) 1px, transparent 1px, transparent 3px);
+    animation: noiseShift 0.1s infinite;
+    z-index: 3;
+    pointer-events: none;
+    opacity: 0.3;
+  }
+  @keyframes noiseShift {
+    0% { transform: translate(0,0); }
+    25% { transform: translate(-2px, 1px); }
+    50% { transform: translate(1px, -1px); }
+    75% { transform: translate(-1px, -2px); }
+    100% { transform: translate(2px, 1px); }
+  }
+
+  /* Верхняя панель — статус взлома */
+  .horror-topbar {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 3vh 4vw;
+    font-size: 1.1vw;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: #ff2222;
+    text-shadow: 0 0 15px rgba(255,0,0,0.8);
+    border-bottom: 1px solid rgba(255,0,0,0.3);
+    background: rgba(20,0,0,0.5);
+  }
+
+  .rec-dot {
+    display: inline-block;
+    width: 0.8vw;
+    height: 0.8vw;
+    border-radius: 50%;
+    background: #ff0000;
+    box-shadow: 0 0 10px #ff0000;
+    margin-right: 0.8vw;
+    animation: recBlink 1s step-end infinite;
+  }
+  @keyframes recBlink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+
+  .horror-status-right {
+    display: flex;
+    gap: 2vw;
+    align-items: center;
+  }
+
+  .signal-5g {
+    color: #00ff41;
+    text-shadow: 0 0 12px rgba(0,255,65,0.8);
+    font-family: 'Courier New', monospace;
+  }
+
+  .location-badge {
+    background: rgba(255,0,0,0.2);
+    border: 1px solid #ff2222;
+    padding: 0.5vh 1vw;
+    border-radius: 0.3vw;
+    font-size: 1vw;
+    color: #ff6666;
+    animation: locPulse 1.5s infinite;
+  }
+  @keyframes locPulse {
+    0%, 100% { box-shadow: 0 0 10px rgba(255,0,0,0.4); }
+    50% { box-shadow: 0 0 25px rgba(255,0,0,0.9); }
+  }
+
+  /* Терминал */
+  .horror-terminal {
+    flex: 1;
+    padding: 4vh 6vw;
+    font-size: 1.6vw;
+    line-height: 1.7;
+    color: #00ff41;
+    text-shadow: 0 0 8px rgba(0,255,65,0.6);
+    overflow: hidden;
+    position: relative;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .horror-line {
+    margin-bottom: 1.2vh;
+    opacity: 0;
+    transform: translateX(-20px);
+    transition: all 0.3s ease-out;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .horror-line.show {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  .horror-line.alert {
+    color: #ff3333;
+    text-shadow: 0 0 20px rgba(255,0,0,0.9);
+    font-weight: 900;
+    font-size: 2vw;
+    animation: lineShake 0.1s infinite;
+  }
+  @keyframes lineShake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-2px); }
+    75% { transform: translateX(2px); }
+  }
+
+  .horror-line.dim {
+    color: #008800;
+    text-shadow: 0 0 5px rgba(0,136,0,0.5);
+    opacity: 0.7;
+  }
+
+  /* ГЛАВНЫЙ ТЕКСТ на весь экран */
+  .horror-massive {
+    position: absolute;
+    inset: 0;
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 0 5vw;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s;
+  }
+  .horror-massive.show {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .horror-massive h1 {
+    font-family: Impact, 'Arial Black', sans-serif;
+    font-size: 7vw;
+    line-height: 0.95;
+    color: #ff0000;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    text-shadow:
+      0 0 40px rgba(255,0,0,1),
+      0 0 80px rgba(255,0,0,0.7),
+      0 0 140px rgba(180,0,0,0.5),
+      6px 6px 0 #000;
+    animation: massiveShake 0.25s infinite;
+  }
+
+  @keyframes massiveShake {
+    0%, 100% { transform: translate(0,0) skew(0deg); }
+    25% { transform: translate(-3px, 2px) skew(-0.3deg); }
+    50% { transform: translate(3px, -2px) skew(0.3deg); }
+    75% { transform: translate(-2px, -1px) skew(-0.2deg); }
+  }
+
+  .horror-massive .massive-sub {
+    margin-top: 2vh;
+    font-family: 'Courier New', monospace;
+    font-size: 2vw;
+    color: #fff;
+    letter-spacing: 0.3em;
+    font-weight: 700;
+    text-shadow: 0 0 20px rgba(255,0,0,0.8);
+    animation: massiveShake 0.4s infinite;
+  }
+
+  /* ЛИЦО на фоне */
+  .horror-face {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 15;
+    opacity: 0;
+    transition: opacity 2s;
+    pointer-events: none;
+    mix-blend-mode: screen;
+  }
+  .horror-face.visible { opacity: 0.4; }
+  .horror-face.flash { opacity: 1; transition: opacity 0.1s; }
+
+  .horror-face svg {
+    width: 55vmin;
+    height: 55vmin;
+    filter: drop-shadow(0 0 60px rgba(255,0,0,0.6));
+  }
+
+  /* Скример */
+  .screamer {
+    position: fixed;
+    inset: 0;
+    z-index: 999;
+    background: #000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+  .screamer.flash {
+    display: flex;
+    animation: flashIn 0.15s;
+  }
+  @keyframes flashIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  .screamer svg {
+    width: 100vmin;
+    height: 100vmin;
+    filter: contrast(1.5) brightness(1.3) saturate(1.4)
+            drop-shadow(0 0 80px rgba(255,0,0,1));
+    animation: screamerShake 0.04s infinite;
+  }
+  @keyframes screamerShake {
+    0% { transform: translate(0,0) scale(1.05); }
+    25% { transform: translate(-8px, 6px) scale(1.08); }
+    50% { transform: translate(8px, -6px) scale(1.03); }
+    75% { transform: translate(-6px, -8px) scale(1.06); }
+    100% { transform: translate(6px, 8px) scale(1.04); }
+  }
+
+  /* Белая вспышка между стадиями */
+  .flash-white {
+    position: fixed;
+    inset: 0;
+    background: #fff;
+    z-index: 500;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .flash-white.flash {
+    animation: whiteFlash 0.3s;
+  }
+  @keyframes whiteFlash {
+    0% { opacity: 0; }
+    20% { opacity: 0.9; }
+    100% { opacity: 0; }
+  }
+
+  /* Глитч полосы */
+  .glitch-bar {
+    position: absolute;
+    left: 0; right: 0;
+    height: 3vh;
+    background: repeating-linear-gradient(90deg,
+      rgba(255,0,0,0.6) 0px, rgba(255,0,0,0.6) 4px,
+      rgba(0,255,255,0.6) 4px, rgba(0,255,255,0.6) 8px);
+    mix-blend-mode: screen;
+    z-index: 25;
+    pointer-events: none;
+    opacity: 0;
+  }
+  .glitch-bar.active {
+    animation: glitchSlide 0.4s;
+  }
+  @keyframes glitchSlide {
+    0% { opacity: 0; top: 20%; }
+    20% { opacity: 0.9; top: 40%; }
+    40% { opacity: 0.5; top: 10%; }
+    60% { opacity: 1; top: 60%; }
+    80% { opacity: 0.4; top: 30%; }
+    100% { opacity: 0; top: 50%; }
+  }
+
+  /* ESC-подсказка */
+  .esc-hint {
+    position: fixed;
+    bottom: 4px; right: 6px;
+    font-size: 10px;
+    color: rgba(255,255,255,0.08);
+    font-family: monospace;
+    z-index: 1000;
+    pointer-events: none;
+    letter-spacing: 0.1em;
+  }
 </style>
 </head>
 <body>
-<canvas id="snow"></canvas>
-<div class="wrap">
-<div id="saverbar" class="banner hide"><span class="badge">ЭНЕРГИЯ</span><span>Режим энергосбережения: снег и анимации отключены, включена тёмная тема.</span></div>
-<header>
-<h1>Распиру</h1>
-<div style="color:var(--muted);font-size:14px;margin-top:2px">Новогоднее расписание</div>
-<div id="count"></div>
-</header>
-<nav>
-<button data-tab="plan" class="on"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Дела</button>
-<button data-tab="notes"><svg viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5z"/><path d="M9 12h6M9 16h6"/></svg>Заметки</button>
-<button data-tab="set"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>Настройки</button>
-<button data-tab="me"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Профиль</button>
-<button data-tab="ai"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>Помощник</button>
-</nav>
 
-<section id="plan">
-<div class="island" id="island"></div>
-<div class="card">
-<h2>Новое дело</h2>
-<div class="row">
-<input type="time" id="pt" value="12:00">
-<input type="text" id="px" placeholder="Например: попить чай" maxlength="100">
-<button class="btn" id="padd">Добавить</button>
-</div>
-</div>
-<div class="card" id="plist"></div>
-</section>
+<div class="tv-frame">
+  <div class="tv-screen">
 
-<section id="notes" class="hide">
-<div class="card">
-<h2>Новая заметка</h2>
-<input type="text" id="nt" placeholder="Заголовок" maxlength="60" style="margin-bottom:8px">
-<textarea id="nx" rows="3" placeholder="Текст заметки"></textarea>
-<button class="btn" id="nadd" style="margin-top:8px">Сохранить</button>
-</div>
-<div class="card" id="nlist"></div>
-</section>
+    <!-- ========== SMART TV ========== -->
+    <div class="smarttv" id="smarttv">
+      <div class="tv-topbar">
+        <div class="tv-time">
+          <span id="tvClock">21:47</span>
+          <span class="date">Понедельник, 8 декабря</span>
+        </div>
+        <div class="tv-status">
+          <div class="wifi-icon">
+            <span></span><span></span><span></span><span></span>
+          </div>
+          <div class="battery-icon"><div class="fill"></div></div>
+        </div>
+      </div>
 
-<section id="me" class="hide">
-<div class="card pc">
-<div class="av" id="av">Г</div>
-<h3 id="pname">Гость</h3>
-<small id="pst"></small>
-</div>
-<div class="card">
-<h2>Ваше имя</h2>
-<div class="row">
-<input type="text" id="nick" placeholder="Как вас называть?" maxlength="30">
-<button class="btn" id="nsave">Сохранить</button>
-</div>
-</div>
-<div class="card">
-<h2>Статистика</h2>
-<div class="stats"><div><b id="s1">0</b><small>дел</small></div><div><b id="s2">0</b><small>выполнено</small></div><div><b id="s3">0</b><small>заметок</small></div></div>
-</div>
-</section>
+      <div class="tv-hero">
+        <div class="tv-greeting">Добро пожаловать</div>
+        <div class="tv-logo">Smart TV</div>
+        <div class="tv-subtitle">Выберите приложение пультом</div>
+      </div>
 
-<section id="ai" class="hide">
-<div class="card"><h2>Помощник</h2>
-<small id="aistat">в сети</small>
-<label class="chk" style="margin:8px 0"><input type="checkbox" id="aivoice" style="width:20px;height:20px"> Озвучивать ответы</label>
-<div class="msgs" id="aibody" style="max-height:48vh;overflow:auto;padding:0"></div>
-<div class="chips"><button class="chip" data-c="включи фонарик">Фонарик вкл</button><button class="chip" data-c="выключи фонарик">Фонарик выкл</button><button class="chip" data-c="что на сегодня">Что на сегодня</button><button class="chip" data-c="сколько до нового года">До Нового года</button><button class="chip" data-c="помощь">Помощь</button></div>
-<div class="row"><input type="text" id="aiin" placeholder="Напишите или скажите команду" maxlength="300"><button class="btn" id="aisend">Отправить</button><button class="btn ghost" id="aimic">Голос</button></div>
-</div></section>
-<section id="set" class="hide">
-<div class="card">
-<h2>Тема оформления</h2>
-<div class="themes">
-<label><input type="radio" name="th" value="day"><div>День</div></label>
-<label><input type="radio" name="th" value="night"><div>Ночь</div></label>
-<label><input type="radio" name="th" value="auto"><div>Авто</div></label>
-</div>
-<p><small>Авто: с 20:00 до 07:00 включается ночь, днём — день.</small></p>
-</div>
-<div class="card">
-<h2>Снег</h2>
-<label class="chk"><input type="checkbox" id="snowtg"> Показывать снегопад</label>
-</div>
-<div class="card">
-<h2>Синхронизация</h2>
-<p id="syncst" style="margin:0 0 6px;font-weight:600">Подключение...</p>
-<div id="lg1"><small>Войдите по почте: данные появятся на всех устройствах, где вы войдёте с этим адресом.</small><input type="email" id="lgmail" placeholder="Ваша почта" autocomplete="email" style="margin:8px 0"><button class="btn" id="lgsend">Отправить код на почту</button></div>
-<div id="lg2" class="hide"><small id="lgnote"></small><input type="text" id="lgcode" inputmode="numeric" placeholder="Код из письма" autocomplete="one-time-code" style="margin:8px 0"><div class="row"><button class="btn" id="lgok">Войти</button><button class="btn ghost" id="lgback">Другая почта</button></div></div>
-<div id="lg3" class="hide"><small id="lgwho"></small><br><button class="btn red" id="lgout" style="margin-top:8px">Выйти из аккаунта</button></div>
-</div>
-<div class="card">
-<label class="swrow"><span><b>Версия для компьютера</b><small>Поставьте галочку, чтобы открыть вид для компьютера. Сняли галочку, и всё вернётся обратно.</small></span><input type="checkbox" id="desktg" class="sw"></label>
-</div>
-<div class="card">
-<h2>Распиру 2.0 · Зима</h2>
-<button class="btn ghost" id="whatsnew">Что нового в обновлении</button>
-</div>
-<div class="card">
-<h2>Демо-данные</h2>
-<small>Сайт работает в бета-режиме. Данные хранятся только в этом браузере.</small><br><br>
-<div class="row">
-<button class="btn ghost" id="demo">Вернуть примеры</button>
-<button class="btn red" id="clr">Удалить всё</button>
-</div>
-</div>
-</section>
+      <div class="tv-apps-bar">
+        <div class="tv-section-label">Мои приложения</div>
+        <div class="tv-apps">
+          <div class="tv-app focused" data-app="youtube">
+            <div class="app-icon app-youtube">▶</div>
+            <div class="app-name">YouTube</div>
+          </div>
+          <div class="tv-app" data-app="netflix">
+            <div class="app-icon app-netflix">N</div>
+            <div class="app-name">Netflix</div>
+          </div>
+          <div class="tv-app" data-app="kinopoisk">
+            <div class="app-icon app-kinopoisk">К</div>
+            <div class="app-name">Кинопоиск</div>
+          </div>
+          <div class="tv-app" data-app="wink">
+            <div class="app-icon app-wink">W</div>
+            <div class="app-name">Wink</div>
+          </div>
+          <div class="tv-app" data-app="alice">
+            <div class="app-icon app-alice">А</div>
+            <div class="app-name">Алиса</div>
+          </div>
+          <div class="tv-app" data-app="browser">
+            <div class="app-icon app-browser">◐</div>
+            <div class="app-name">Браузер</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== ХАКЕР / УЖАС ========== -->
+    <div class="horror" id="horror">
+      <div class="blood-drips"></div>
+      <div class="blood-pool"></div>
+      <div class="noise-overlay"></div>
+
+      <div class="horror-topbar">
+        <div>
+          <span class="rec-dot"></span>
+          СИГНАЛ ПЕРЕХВАЧЕН
+        </div>
+        <div class="horror-status-right">
+          <span class="signal-5g">5G / 4G</span>
+          <span class="location-badge">📍 САЛАВАТ</span>
+        </div>
+      </div>
+
+      <div class="horror-terminal" id="horrorTerminal"></div>
+
+      <!-- Лицо -->
+      <div class="horror-face" id="horrorFace">
+        <svg viewBox="0 0 400 500" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="fg" cx="50%" cy="40%" r="60%">
+              <stop offset="0%" stop-color="#d8d0c8"/>
+              <stop offset="50%" stop-color="#a8a29a"/>
+              <stop offset="100%" stop-color="#2a2520"/>
+            </radialGradient>
+            <radialGradient id="es" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#000"/>
+              <stop offset="100%" stop-color="#1a0505"/>
+            </radialGradient>
+            <radialGradient id="eg" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#ff2020" stop-opacity="1"/>
+              <stop offset="40%" stop-color="#cc0000" stop-opacity="0.7"/>
+              <stop offset="100%" stop-color="#660000" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <ellipse cx="200" cy="260" rx="180" ry="230" fill="rgba(0,0,0,0.6)"/>
+          <path d="M 200 60 Q 100 90 90 200 Q 85 280 110 340 Q 130 400 200 420 Q 270 400 290 340 Q 315 280 310 200 Q 300 90 200 60 Z" fill="url(#fg)"/>
+          <path d="M 90 200 Q 100 130 150 100 Q 200 80 250 100 Q 300 130 310 200 Q 280 170 200 165 Q 120 170 90 200 Z" fill="#1a1510" opacity="0.85"/>
+          <ellipse cx="150" cy="220" rx="42" ry="38" fill="url(#es)"/>
+          <ellipse cx="255" cy="215" rx="44" ry="40" fill="url(#es)"/>
+          <circle cx="150" cy="220" r="40" fill="url(#eg)" opacity="0.85"/>
+          <circle cx="255" cy="215" r="42" fill="url(#eg)" opacity="0.85"/>
+          <circle cx="150" cy="220" r="6" fill="#ff0000"/>
+          <circle cx="255" cy="215" r="6" fill="#ff0000"/>
+          <circle cx="150" cy="220" r="2" fill="#fff" opacity="0.8"/>
+          <circle cx="255" cy="215" r="2" fill="#fff" opacity="0.8"/>
+          <path d="M 200 240 Q 190 290 185 310 Q 200 315 215 310 Q 210 290 200 240 Z" fill="#0a0505" opacity="0.5"/>
+          <path d="M 130 355 Q 165 375 200 380 Q 235 375 270 350 Q 255 385 200 395 Q 145 385 130 355 Z" fill="#1a0505"/>
+          <path d="M 130 355 Q 165 375 200 380 Q 235 375 270 350" stroke="#4a0a0a" stroke-width="2" fill="none"/>
+          <g fill="#d8cec0">
+            <rect x="155" y="362" width="8" height="14" rx="1"/>
+            <rect x="168" y="364" width="8" height="15" rx="1"/>
+            <rect x="181" y="365" width="8" height="16" rx="1"/>
+            <rect x="194" y="366" width="8" height="16" rx="1"/>
+            <rect x="207" y="366" width="8" height="16" rx="1"/>
+            <rect x="220" y="365" width="8" height="15" rx="1"/>
+            <rect x="233" y="363" width="8" height="14" rx="1"/>
+          </g>
+          <path d="M 145 260 Q 148 320 145 355" stroke="rgba(140,0,0,0.9)" stroke-width="3" fill="none"/>
+          <path d="M 255 255 Q 258 300 253 345" stroke="rgba(140,0,0,0.9)" stroke-width="3" fill="none"/>
+        </svg>
+      </div>
+
+      <!-- Огромный текст -->
+      <div class="horror-massive" id="horrorMassive">
+        <h1 id="massiveTitle">МЫ ВИДИМ ВАС</h1>
+        <div class="massive-sub" id="massiveSub">ПРЯМО СЕЙЧАС</div>
+      </div>
+    </div>
+
+    <div class="flash-white" id="flashWhite"></div>
+
+  </div>
 </div>
 
-<div id="tg" class="hide">
-<div class="tgh"><button id="tgback" aria-label="Назад">←</button><b id="tgtitle">Телеграм</b></div>
-<div class="tgn">Демо: это не настоящий Telegram, сообщения не отправляются на серверы Telegram.</div>
-<div class="tgb" id="tgbody"></div>
-<div class="tgf hide" id="tgform"><input type="text" id="tgin" placeholder="Сообщение" maxlength="500"><button class="btn" id="tgsend">Отправить</button></div>
-<div class="tgt" id="tgtabs"><button data-v="chats" class="on">Чаты</button><button data-v="set">Настройки</button></div>
+<!-- СКРИМЕР -->
+<div class="screamer" id="screamer">
+  <svg viewBox="0 0 400 500" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <radialGradient id="sf" cx="50%" cy="40%" r="60%">
+        <stop offset="0%" stop-color="#fff"/>
+        <stop offset="40%" stop-color="#e8ddd5"/>
+        <stop offset="100%" stop-color="#3a0000"/>
+      </radialGradient>
+      <radialGradient id="se" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="#000"/>
+        <stop offset="100%" stop-color="#3a0000"/>
+      </radialGradient>
+    </defs>
+    <ellipse cx="200" cy="260" rx="190" ry="245" fill="url(#sf)"/>
+    <ellipse cx="145" cy="215" rx="55" ry="52" fill="url(#se)"/>
+    <ellipse cx="260" cy="210" rx="57" ry="54" fill="url(#se)"/>
+    <circle cx="145" cy="215" r="12" fill="#ff0000"/>
+    <circle cx="260" cy="210" r="12" fill="#ff0000"/>
+    <circle cx="145" cy="215" r="3" fill="#fff"/>
+    <circle cx="260" cy="210" r="3" fill="#fff"/>
+    <path d="M 145 265 Q 142 325 148 385" stroke="#8a0000" stroke-width="8" fill="none" opacity="0.95"/>
+    <path d="M 260 260 Q 263 315 257 375" stroke="#8a0000" stroke-width="8" fill="none" opacity="0.95"/>
+    <path d="M 95 340 Q 150 385 200 395 Q 250 385 305 340 Q 285 425 200 440 Q 115 425 95 340 Z" fill="#0a0000"/>
+    <g fill="#f0e8e0">
+      <polygon points="125,350 135,392 143,352"/>
+      <polygon points="152,362 162,406 170,364"/>
+      <polygon points="178,372 188,418 196,374"/>
+      <polygon points="204,374 214,418 222,372"/>
+      <polygon points="230,364 240,406 248,362"/>
+      <polygon points="257,352 267,392 275,350"/>
+    </g>
+  </svg>
 </div>
-<div id="deskbar" class="hide"><span>Версия для компьютера</span><button id="deskoff">Вернуть мобильную</button></div>
-<div id="sheet" class="hide"><div class="sheetc"><div class="grab"></div><h2>Зимнее обновление</h2><small>Распиру 2.0</small>
-<ul><li>Новый стеклянный дизайн в стиле iOS</li><li>Зимний фон с северным сиянием и морозной рамкой</li><li>Снегопад с порывами ветра</li><li>Виджет «Ближайшее дело» в стиле Dynamic Island</li><li>Версия для компьютера в настройках</li></ul>
-<button class="btn" id="sheetok">Готово</button></div></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+
+<div class="esc-hint">ESC</div>
+
 <script>
-/* === НАСТРОЙКА: вставьте данные из Supabase (Project Settings -> API) === */
-var SB_URL="ВСТАВЬТЕ_PROJECT_URL";
-var SB_KEY="ВСТАВЬТЕ_ANON_PUBLIC_KEY";
-var S={plan:[],notes:[],theme:'auto',snow:true,seeded:false,tg:null};
-function demoData(){
-var t=Date.now();
-S.plan=[{id:t+1,time:'09:00',text:'Попить чай',done:true},{id:t+2,time:'14:00',text:'Нарядить ёлку',done:false},{id:t+3,time:'18:00',text:'Приготовить оливье',done:false},{id:t+4,time:'23:59',text:'Встретить Новый год',done:false}];
-S.notes=[{id:t+5,title:'Подарки (пример)',text:'Маме — шарф\nПапе — книга\nДругу — открытка'}];
-}
-function load(){try{var r=localStorage.getItem('ny26');if(r){var d=JSON.parse(r);S.plan=d.plan||[];S.notes=d.notes||[];S.theme=d.theme||'auto';S.snow=d.snow!==false;S.seeded=!!d.seeded;S.ts=d.ts||0;S.nick=d.nick||'';S.tg=d.tg||null;S.desktop=!!d.desktop;S.seenW=!!d.seenW}}catch(e){}
-if(!S.seeded){demoData();S.seeded=true;S.ts=0;persist()}}
-var tgv='chats',tgc=null;
-function tgData(){if(!S.tg)S.tg={notif:true,chats:[{id:1,name:'Мама',msgs:[{me:false,text:'Привет! Как дела?'}]},{id:2,name:'Друзья',msgs:[{me:false,text:'Идём гулять завтра?'}]},{id:3,name:'Избранное',msgs:[]}]}}
-function tgChat(){return S.tg.chats.filter(function(c){return c.id===tgc})[0]}
-function tgOpen(id){tgc=id;tgv='chat';tgRender()}
-function tgRender(){
-tgData();var b=$('tgbody'),h='';
-$('tgform').classList.toggle('hide',tgv!=='chat');
-$('tgtabs').classList.toggle('hide',tgv==='chat');
-document.querySelectorAll('#tgtabs button').forEach(function(x){x.classList.toggle('on',x.dataset.v===tgv)});
-if(tgv==='chats'){
-$('tgtitle').textContent='Чаты';
-h='<div class="tgf"><input type="text" id="tgnew" placeholder="Название нового чата" maxlength="30"><button class="btn" onclick="tgAdd()">Создать</button></div>';
-S.tg.chats.forEach(function(c){var l=c.msgs[c.msgs.length-1];h+='<div class="tgc" onclick="tgOpen('+c.id+')"><div class="tga">'+esc(c.name.charAt(0).toUpperCase())+'</div><div><b>'+esc(c.name)+'</b><small>'+esc(l?l.text:'Нет сообщений')+'</small></div></div>'});
-}else if(tgv==='chat'){
-var c=tgChat();if(!c){tgv='chats';return tgRender()}
-$('tgtitle').textContent=c.name;
-h='<div class="msgs">'+c.msgs.map(function(m){return '<div class="m'+(m.me?' me':'')+'">'+esc(m.text)+'</div>'}).join('')+'</div>';
-}else{
-$('tgtitle').textContent='Настройки';
-h='<div class="tgc" style="cursor:default"><label class="chk"><input type="checkbox" '+(S.tg.notif?'checked':'')+' onchange="S.tg.notif=this.checked;save()"> Уведомления</label></div><div class="tgc" style="cursor:default"><button class="btn ghost" onclick="tgClear()">Очистить все чаты</button></div><div class="tgc" style="cursor:default"><button class="btn red" onclick="tgExit()">Выйти из Телеграма</button></div>';
-}
-b.innerHTML=h;if(tgv==='chat')b.scrollTop=b.scrollHeight;
-}
-function tgAdd(){var n=$('tgnew').value.trim();if(!n)return;S.tg.chats.unshift({id:Date.now(),name:n,msgs:[]});save();tgRender()}
-function tgClear(){if(confirm('Очистить все чаты?')){S.tg.chats.forEach(function(c){c.msgs=[]});save();tgRender()}}
-function tgExit(){$('tg').classList.add('hide')}
-function tgSend(){var i=$('tgin'),t=i.value.trim(),c=tgChat();if(!t||!c)return;c.msgs.push({me:true,text:t});i.value='';save();tgRender();
-var id=c.id,nm=c.name;if(nm==='Избранное')return;
-setTimeout(function(){var d=S.tg.chats.filter(function(x){return x.id===id})[0];if(!d)return;d.msgs.push({me:false,text:'Сообщение получено (демо-ответ)'});save();if(!$('tg').classList.contains('hide'))tgRender()},1200)}
-$('tgsend').onclick=tgSend;
-$('tgin').onkeydown=function(e){if(e.key==='Enter')tgSend()};
-$('tgback').onclick=function(){if(tgv==='chat'){tgv='chats';tgRender()}else tgExit()};
-document.querySelectorAll('#tgtabs button').forEach(function(x){x.onclick=function(){tgv=x.dataset.v;tgRender()}});
+const $ = (id) => document.getElementById(id);
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
-var batLow=false,saverManual=null,torchS=null,aiHist=[],dict=null,listening=false;
-function saverOn(){return saverManual!==null?saverManual:batLow}
-function updSaver(){applyTheme();$('saverbar').classList.toggle('hide',!saverOn());document.documentElement.classList.toggle('saver',saverOn())}
-if(navigator.getBattery)navigator.getBattery().then(function(b){function chk(){batLow=b.level<=0.15&&!b.charging;updSaver()}b.onlevelchange=chk;b.onchargingchange=chk;chk()}).catch(function(){});
-async function torch(on){
-try{
-if(on){
-if(torchS)return 'Фонарик уже включён.';
-var s=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}}});
-var tr=s.getVideoTracks()[0],cap=tr.getCapabilities?tr.getCapabilities():{};
-if(!cap.torch){s.getTracks().forEach(function(t){t.stop()});return 'Это устройство или браузер не умеет включать фонарик (нужен Chrome на Android).'}
-await tr.applyConstraints({advanced:[{torch:true}]});torchS=s;return 'Фонарик включён.';
+/* ============================================================
+   ЧАСЫ
+   ============================================================ */
+function updateClock() {
+  const now = new Date();
+  const hh = String(now.getHours()).padStart(2, '0');
+  const mm = String(now.getMinutes()).padStart(2, '0');
+  $('tvClock').textContent = `${hh}:${mm}`;
 }
-if(!torchS)return 'Фонарик и так выключен.';
-torchS.getTracks().forEach(function(t){t.stop()});torchS=null;return 'Фонарик выключен.';
-}catch(e){return 'Не получилось: '+(e&&e.message||e)+'. Разрешите доступ к камере.'}
-}
-function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
-var tbub=null;
-function typing(on){var st=$('aistat');if(on){if(!tbub){tbub=aiAdd('',false);tbub.innerHTML='печатает <span class="dots"><span></span><span></span><span></span></span>'}st.textContent='печатает...'}else{if(tbub){tbub.remove();tbub=null}st.textContent=navigator.onLine?'в сети':'не в сети'}}
-async function typeDelay(p){typing(true);try{var r=(await Promise.all([p,sleep(3000)]))[0];typing(false);return r}catch(e){typing(false);throw e}}
-function speak(t){if(S.voice===false||!window.speechSynthesis)return;try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(String(t).replace(/[•\[\]]/g,'').replace(/\n/g,'. '));u.lang='ru-RU';speechSynthesis.speak(u)}catch(e){}}
-function aiReply(t){var el=aiAdd(t);speak(t);return el}
-function netCheck(){if(!navigator.onLine)aiReply('Нет подключения к интернету. Команды вроде фонарика и расписания работают, а на вопросы к ИИ отвечу, когда появится сеть.')}
-function aiAdd(t,me){var b=$('aibody'),d=document.createElement('div');d.className='m'+(me?' me':'');d.textContent=t;b.appendChild(d);b.scrollTop=b.scrollHeight;return d}
-function cap1(s){return s.charAt(0).toUpperCase()+s.slice(1)}
-function aiLocal(q){
-var on=/включ|зажг|запусти|вруби/.test(q),off=/выключ|отключ|погаси|выруби|потуши/.test(q);
-if(/фонар/.test(q)){if(off)return torch(false);if(on)return torch(true);return 'Скажите «включить фонарик» или «выключить фонарик».'}
-if(/экономи|энергосбереж/.test(q)){
-if(/авто/.test(q)){saverManual=null;updSaver();return 'Энергосбережение снова включается автоматически при заряде 15% и ниже.'}
-if(off){saverManual=false;updSaver();return 'Энергосбережение выключено.'}
-if(on){saverManual=true;updSaver();return 'Энергосбережение включено.'}}
-if(/снег/.test(q)&&(on||off)){S.snow=!off;$('snowtg').checked=S.snow;save();return S.snow?'Снег включён.':'Снег выключен.'}
-if(/тем|режим/.test(q)){var th=/ночн|тёмн|темн/.test(q)?'night':/дневн|светл/.test(q)?'day':/авто/.test(q)?'auto':'';
-if(th){S.theme=th;save();applyTheme();var rd=document.querySelector('input[name=th][value='+th+']');if(rd)rd.checked=true;return 'Тема изменена.'}}
-var n=q.match(/(?:добавь|запиши|создай|сделай)\s+заметку\s*(.*)/);
-if(n&&n[1]){S.notes.unshift({id:Date.now(),title:'',text:cap1(n[1])});save();renderNotes();return 'Заметка добавлена.'}
-var p=q.match(/(?:добавь|запиши|поставь|создай)(?:\s+дело|\s+задачу)?\s+(?:на\s+|в\s+)?(\d{1,2})(?:[:.](\d{2}))?\s*(?:часов|часа|час)?\s+(.+)/);
-if(p&&+p[1]<24){var tm=('0'+p[1]).slice(-2)+':'+(p[2]||'00');S.plan.push({id:Date.now(),time:tm,text:cap1(p[3]),done:false});save();renderPlan();return 'Добавил в расписание: '+tm+' — '+cap1(p[3])+'.'}
-if(/что.*(сегодня|в планах|по плану)|покажи.*(дела|расписание)|мои дела/.test(q)){
-var l=S.plan.slice().sort(function(a,b){return a.time<b.time?-1:1});
-return l.length?l.map(function(x){return (x.done?'[готово] ':'')+x.time+' — '+x.text}).join('\n'):'Расписание пустое. Скажите, например: «добавь в 15:00 попить чай».'}
-if(/нов\w+\s+год|до нового/.test(q)){return document.getElementById('count').textContent}
-if(/который час|сколько времени|какое число|какая дата/.test(q)){return new Date().toLocaleString('ru-RU',{dateStyle:'full',timeStyle:'short'})}
-if(/(очист|удали).*выполн/.test(q)){S.plan=S.plan.filter(function(x){return !x.done});save();renderPlan();return 'Выполненные дела удалены.'}
-if(/помощь|что (ты )?умеешь|команды/.test(q)){return 'Команды:\n• «включить / выключить фонарик»\n• «добавь в 15:00 попить чай»\n• «добавь заметку купить мандарины»\n• «что на сегодня»\n• «очисти выполненные»\n• «включи ночную / дневную / авто тему»\n• «выключи / включи снег»\n• «включи / выключи энергосбережение»\n• «сколько до Нового года», «который час»\nВсё остальное я передам ИИ и отвечу как на обычный вопрос.'}
-return null}
-async function aiSend(t){
-t=(t||$('aiin').value).trim();if(!t)return;$('aiin').value='';aiAdd(t,true);
-var r=aiLocal(t.toLowerCase());
-if(r!==null){aiReply(await typeDelay(r));return}
-if(!navigator.onLine){await typeDelay();aiReply('Нет подключения к интернету. Отвечу на этот вопрос, когда появится сеть.');return}
-var smp=window.claude&&claude.use?await claude.use('sample'):null;
-if(!smp){await typeDelay();aiReply('Ответы на общие вопросы здесь недоступны. Напишите «помощь», чтобы увидеть команды.');return}
-typing(true);
-try{
-var ctx='Сейчас '+new Date().toLocaleString('ru-RU')+'. Дела: '+(S.plan.map(function(x){return x.time+' '+x.text}).join('; ')||'нет')+'. Заметок: '+S.notes.length+'.';
-var msgs=aiHist.slice(-6).concat([{role:'user',content:'Ты помощник приложения «Распиру». Отвечай по-русски, коротко и понятно, без разметки. '+ctx+'\n\nВопрос: '+t}]);
-var res=(await Promise.all([smp(msgs,{cache:false}),sleep(3000)]))[0];typing(false);aiReply(res.text);aiHist.push({role:'user',content:t},{role:'assistant',content:res.text});
-}catch(e){typing(false);aiReply('Не получилось ответить: '+(e&&(e.message||e.code)||'ошибка'))}
-}
-function initAI(){
-aiAdd('Привет! Я помощник Распиру. Напишите «помощь», чтобы увидеть команды.');
-$('aivoice').checked=S.voice!==false;$('aivoice').onchange=function(){S.voice=this.checked;if(!this.checked&&window.speechSynthesis)speechSynthesis.cancel();save()};
-function net(){$('aistat').textContent=navigator.onLine?'в сети':'не в сети'}net();
-addEventListener('online',function(){net();if(!$('ai').classList.contains('hide'))aiAdd('Подключение к интернету восстановлено.')});
-addEventListener('offline',function(){net();if(!$('ai').classList.contains('hide'))aiReply('Нет подключения к интернету.')});
-$('aisend').onclick=function(){aiSend()};
-$('aiin').onkeydown=function(e){if(e.key==='Enter')aiSend()};
-document.querySelectorAll('.chip').forEach(function(c){c.onclick=function(){aiSend(c.dataset.c)}});
-if(window.claude&&claude.use)claude.use('dictation').then(function(d){if(!d)return;dict=d;d.onFinal(function(o){aiSend(o.text)});d.onState(function(s){listening=s.state==='listening';$('aimic').textContent=listening?'Слушаю...':'Голос'})}).catch(function(){});
-$('aimic').onclick=function(){
-if(!dict){aiAdd('Голосовой ввод недоступен в этом браузере. Введите команду текстом.');return}
-if(listening)dict.stop();else dict.start().catch(function(){aiAdd('Микрофон не разрешён.')})};
-}
-var cloud=null,pushT=null,who='';
-function renderProfile(){
-var a=$('av');if(!a)return;
-var n=S.nick||who||'Гость';
-a.textContent=n.charAt(0).toUpperCase();
-$('pname').textContent=n;
-$('pst').textContent=cloud?'Аккаунт подключён':'Вход не выполнен';
-var d=S.plan.filter(function(p){return p.done}).length;
-$('s1').textContent=S.plan.length;$('s2').textContent=d;$('s3').textContent=S.notes.length;
-if(document.activeElement!==$('nick'))$('nick').value=S.nick||'';
-}
-function persist(){try{localStorage.setItem('ny26',JSON.stringify(S))}catch(e){}}
-function save(){S.ts=Date.now();persist();push();renderProfile()}
-function setSync(k){var m={wait:'Подключение...',on:'Включена: данные синхронизируются',off:'Данные хранятся на этом устройстве.',err:'Ошибка синхронизации. Данные сохранены на устройстве.'};var e=document.getElementById('syncst');if(e)e.textContent=m[k]||m.off}
-function push(){if(!cloud)return;clearTimeout(pushT);pushT=setTimeout(function(){cloud.set({json:JSON.stringify({plan:S.plan,notes:S.notes,theme:S.theme,snow:S.snow,nick:S.nick||'',tg:S.tg||null,ts:S.ts})}).then(function(){setSync('on')}).catch(function(){setSync('err')})},600)}
-function applyRemote(r){S.plan=r.plan||[];S.notes=r.notes||[];S.theme=r.theme||'auto';S.snow=r.snow!==false;S.nick=r.nick||'';S.tg=r.tg||null;S.ts=r.ts||0;persist();renderProfile();if(!$('tg').classList.contains('hide'))tgRender();applyTheme();renderPlan();renderNotes();var rd=document.querySelector('input[name=th][value='+S.theme+']');if(rd)rd.checked=true;$('snowtg').checked=S.snow}
-var sb=null,uid=null,pollT=null,pendMail='';
-function sbReady(){return !!window.supabase&&SB_URL.indexOf('http')===0&&SB_KEY.length>20}
-function loginView(n){[1,2,3].forEach(function(i){$('lg'+i).classList.toggle('hide',i!==n)})}
-async function pull(){
-if(!sb||!uid)return;
-try{
-var r=await sb.from('user_data').select('data').eq('user_id',uid).maybeSingle();
-if(r.error){setSync('err');return}
-var rem=r.data&&r.data.data;
-if(!rem){if(S.ts)push();return}
-if((rem.ts||0)>(S.ts||0))applyRemote(rem);else if((rem.ts||0)<(S.ts||0))push();
-setSync('on');
-}catch(e){setSync('err')}
-}
-async function startSync(user){
-uid=user.id;
-cloud={set:function(o){return sb.from('user_data').upsert({user_id:uid,data:JSON.parse(o.json),updated_at:new Date().toISOString()}).then(function(r){if(r.error)throw r.error})}};
-$('lgwho').textContent='Вы вошли как '+(user.email||'');loginView(3);
-setSync('on');renderProfile();
-await pull();
-clearInterval(pollT);pollT=setInterval(pull,15000);
-}
-async function initCloud(){
-if(!sbReady()){setSync('off');return}
-try{
-sb=supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
-var r=await sb.auth.getSession();
-if(r.data&&r.data.session)await startSync(r.data.session.user);else setSync('off');
-}catch(e){setSync('err')}
-}
-function initLogin(){
-$('lgsend').onclick=async function(){
-if(!sbReady()){alert('Сначала вставьте SB_URL и SB_KEY в начале скрипта (см. инструкцию).');return}
-var em=$('lgmail').value.trim();if(em.indexOf('@')<1)return;
-var r=await sb.auth.signInWithOtp({email:em,options:{shouldCreateUser:true}});
-if(r.error){alert('Ошибка: '+r.error.message);return}
-pendMail=em;$('lgnote').textContent='Код отправлен на '+em+'. Проверьте почту (и папку Спам).';loginView(2);
-};
-$('lgok').onclick=async function(){
-var r=await sb.auth.verifyOtp({email:pendMail,token:$('lgcode').value.trim(),type:'email'});
-if(r.error){alert('Неверный код: '+r.error.message);return}
-await startSync(r.data.user);
-};
-$('lgback').onclick=function(){loginView(1)};
-$('lgout').onclick=async function(){
-try{await sb.auth.signOut()}catch(e){}
-cloud=null;uid=null;clearInterval(pollT);setSync('off');renderProfile();loginView(1);
-};
-}
-function $(i){return document.getElementById(i)}
-function esc(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+updateClock();
+setInterval(updateClock, 10000);
 
-function applyTheme(){
-var m=saverOn()?'night':S.theme;
-if(m==='auto'){var h=new Date().getHours();m=(h>=20||h<7)?'night':'day'}
-document.documentElement.setAttribute('data-theme',m==='night'?'night':'light');
+/* ============================================================
+   ЗВУК
+   ============================================================ */
+let audioCtx = null;
+function getCtx() {
+  if (!audioCtx) {
+    try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
+    catch (e) { return null; }
+  }
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  return audioCtx;
 }
 
-var cv=$('snow'),cx=cv.getContext('2d'),fl=[],W=0,H=0;
-function size(){W=cv.width=innerWidth;H=cv.height=innerHeight}
-function mk(top){return{x:Math.random()*W,y:top?-10:Math.random()*H,r:1.5+Math.random()*3,v:.5+Math.random()*1.2,s:Math.random()*6.28}}
-function initSnow(){size();fl=[];for(var i=0;i<80;i++)fl.push(mk(false))}
-function tick(){wind=Math.sin(Date.now()/4000)*1.2;
-cx.clearRect(0,0,W,H);
-if(S.snow&&!saverOn()){
-cx.fillStyle='#fff';cx.shadowColor='rgba(70,120,190,.55)';cx.shadowBlur=4;
-fl.forEach(function(f){
-f.y+=f.v;f.s+=.02;f.x+=Math.sin(f.s)*.6+wind*f.r*.15;
-if(f.y>H+10)Object.assign(f,mk(true));if(f.x>W+10)f.x=-10;else if(f.x<-10)f.x=W+10;
-cx.beginPath();cx.arc(f.x,f.y,f.r,0,6.28);cx.fill();
+function playBeep(freq = 800, dur = 0.06, vol = 0.05) {
+  const ctx = getCtx();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  const osc = ctx.createOscillator();
+  const g = ctx.createGain();
+  osc.type = 'square';
+  osc.frequency.value = freq;
+  g.gain.setValueAtTime(0.0001, now);
+  g.gain.exponentialRampToValueAtTime(vol, now + 0.005);
+  g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+  osc.connect(g).connect(ctx.destination);
+  osc.start(now); osc.stop(now + dur + 0.01);
+}
+
+function playGlitch() {
+  const ctx = getCtx();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  const osc = ctx.createOscillator();
+  const g = ctx.createGain();
+  osc.type = 'sawtooth';
+  osc.frequency.setValueAtTime(120, now);
+  osc.frequency.exponentialRampToValueAtTime(40, now + 0.4);
+  g.gain.setValueAtTime(0.0001, now);
+  g.gain.exponentialRampToValueAtTime(0.12, now + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, now + 0.4);
+  osc.connect(g).connect(ctx.destination);
+  osc.start(now); osc.stop(now + 0.42);
+}
+
+function playScream() {
+  const ctx = getCtx();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  [600, 850, 1100, 1450].forEach(f => {
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(f * 0.6, now);
+    osc.frequency.exponentialRampToValueAtTime(f, now + 0.08);
+    osc.frequency.exponentialRampToValueAtTime(f * 0.7, now + 0.5);
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.exponentialRampToValueAtTime(0.15, now + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.55);
+    osc.connect(g).connect(ctx.destination);
+    osc.start(now); osc.stop(now + 0.58);
+  });
+}
+
+function startDrone() {
+  const ctx = getCtx();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  [45, 47.5, 90].forEach(f => {
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    const filter = ctx.createBiquadFilter();
+    osc.type = f === 90 ? 'sine' : 'sawtooth';
+    osc.frequency.value = f;
+    filter.type = 'lowpass';
+    filter.frequency.value = 180;
+    filter.Q.value = 4;
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.exponentialRampToValueAtTime(0.025, now + 2);
+    osc.connect(filter).connect(g).connect(ctx.destination);
+    osc.start(now);
+  });
+}
+
+/* ============================================================
+   КРОВЬ
+   ============================================================ */
+function spawnDrop() {
+  const drop = document.createElement('div');
+  drop.className = 'drop';
+  drop.style.left = Math.random() * 100 + '%';
+  const dur = 5 + Math.random() * 6;
+  drop.style.animationDuration = dur + 's';
+  drop.style.height = (20 + Math.random() * 80) + 'px';
+  drop.style.animationDelay = Math.random() * 2 + 's';
+  const horror = $('horror');
+  horror.appendChild(drop);
+  setTimeout(() => drop.remove(), (dur + 5) * 1000);
+}
+
+/* ============================================================
+   ГЛИТЧ
+   ============================================================ */
+function triggerGlitchBar() {
+  const horror = $('horror');
+  const bar = document.createElement('div');
+  bar.className = 'glitch-bar';
+  bar.style.top = Math.random() * 80 + '%';
+  bar.style.height = (Math.random() * 100 + 30) + 'px';
+  horror.appendChild(bar);
+  requestAnimationFrame(() => bar.classList.add('active'));
+  setTimeout(() => bar.remove(), 500);
+}
+
+/* ============================================================
+   ГЛАВНЫЙ СЦЕНАРИЙ
+   ============================================================ */
+async function runSequence() {
+  // Активируем звук при первом клике
+  const unlock = () => {
+    getCtx();
+    document.removeEventListener('click', unlock);
+    document.removeEventListener('keydown', unlock);
+  };
+  document.addEventListener('click', unlock);
+  document.addEventListener('keydown', unlock);
+
+  // 4 секунды обычный Smart TV
+  await sleep(4000);
+
+  // Первые сбои — глитч полоски
+  for (let i = 0; i < 3; i++) {
+    triggerGlitchBar();
+    playGlitch();
+    await sleep(400);
+  }
+
+  // Вспышка белого и появление хакерского экрана
+  $('flashWhite').classList.add('flash');
+  playGlitch();
+  await sleep(300);
+  $('flashWhite').classList.remove('flash');
+
+  // Скрываем смарт-тв, показываем хоррор
+  $('smarttv').classList.add('hacked');
+  $('horror').classList.add('active');
+
+  // Стартуем дрон
+  startDrone();
+
+  // Капли крови
+  spawnDrop();
+  setInterval(spawnDrop, 1500);
+
+  // Терминал
+  await runTerminal();
+
+  // Лицо медленно проявляется
+  $('horrorFace').classList.add('visible');
+
+  await sleep(2000);
+
+  // СКРИМЕР
+  await sleep(800);
+  $('screamer').classList.add('flash');
+  playScream();
+  await sleep(500);
+  $('screamer').classList.remove('flash');
+
+  await sleep(300);
+
+  // ГЛАВНЫЙ ТЕКСТ
+  $('massiveTitle').textContent = 'ВЫ БОЛЬШЕ';
+  $('massiveSub').textContent = 'НИКОГДА НЕ СМОЖЕТЕ';
+  $('horrorMassive').classList.add('show');
+  playGlitch();
+  await sleep(2500);
+
+  $('massiveTitle').textContent = 'НОРМАЛЬНО';
+  $('massiveSub').textContent = 'СИДЕТЬ';
+  playGlitch();
+  await sleep(2500);
+
+  $('massiveTitle').textContent = 'МЫ ИМЕЕМ';
+  $('massiveSub').textContent = 'ДОСТУП КО ВСЕМУ';
+  playGlitch();
+  await sleep(3000);
+
+  // Финальная вечная угроза
+  $('massiveTitle').textContent = 'МЫ НИКОГДА';
+  $('massiveSub').textContent = 'НЕ ОТСТАНЕМ';
+  await sleep(4000);
+
+  // Бесконечный цикл
+  loopHorror();
+}
+
+/* ============================================================
+   ТЕРМИНАЛ
+   ============================================================ */
+async function runTerminal() {
+  const terminal = $('horrorTerminal');
+  terminal.innerHTML = '';
+
+  const lines = [
+    { text: '> УСТАНОВКА СОЕДИНЕНИЯ С ВЫШКОЙ...', cls: 'dim', delay: 600 },
+    { text: '> ПЕРЕХВАТ СИГНАЛА: 5G / 4G LTE', cls: 'dim', delay: 700 },
+    { text: '> ВСЕ ТЕЛЕФОНЫ В РАДИУСЕ ПРОСЛЕЖИВАЮТСЯ', cls: 'dim', delay: 900 },
+    { text: '> ГЕОЛОКАЦИЯ: САЛАВАТ', cls: 'alert', delay: 900 },
+    { text: '> МЫ ЗНАЕМ, ЧТО ВЫ БЫЛИ В САЛАВАТЕ', cls: 'alert', delay: 1200 },
+    { text: '> ДОСТУП К КАМЕРЕ: ПОЛУЧЕН', cls: 'dim', delay: 500 },
+    { text: '> ДОСТУП К МИКРОФОНУ: ПОЛУЧЕН', cls: 'dim', delay: 500 },
+    { text: '> ДОСТУП К ГАЛЕРЕЕ: ПОЛУЧЕН', cls: 'dim', delay: 500 },
+    { text: '> МЫ ИМЕЕМ ДОСТУП К ВАШИМ ФОТОГРАФИЯМ', cls: 'alert', delay: 1300 },
+    { text: '> МЫ ИМЕЕМ ДОСТУП КО ВСЕМУ', cls: 'alert', delay: 1500 },
+    { text: '> ВЫ НЕ МОЖЕТЕ БОЛЬШЕ НОРМАЛЬНО СИДЕТЬ', cls: 'alert', delay: 1800 }
+  ];
+
+  for (const lineData of lines) {
+    const el = document.createElement('div');
+    el.className = 'horror-line ' + (lineData.cls || '');
+    el.textContent = lineData.text;
+    terminal.appendChild(el);
+    await sleep(50);
+    el.classList.add('show');
+    playBeep(lineData.cls === 'alert' ? 220 : 700, 0.08, 0.06);
+    await sleep(lineData.delay);
+
+    // Иногда случайный глитч
+    if (Math.random() < 0.3) {
+      triggerGlitchBar();
+      playGlitch();
+    }
+  }
+
+  await sleep(1500);
+
+  // Терминал исчезает (плавно)
+  terminal.style.transition = 'opacity 1s';
+  terminal.style.opacity = '0';
+  await sleep(1000);
+}
+
+/* ============================================================
+   БЕСКОНЕЧНЫЙ ХОРРОР
+   ============================================================ */
+async function loopHorror() {
+  const phrases = [
+    ['МЫ ВИДИМ', 'ПРЯМО СЕЙЧАС'],
+    ['КАМЕРА', 'ВКЛЮЧЕНА'],
+    ['МИКРОФОН', 'СЛУШАЕТ'],
+    ['ГАЛЕРЕЯ', 'ОТКРЫТА'],
+    ['САЛАВАТ', 'ПОМНИТ ТЕБЯ'],
+    ['ТВОЙ ТЕЛЕВИЗОР', 'НАШ'],
+    ['ВСЕ ТВОИ', 'УСТРОЙСТВА'],
+    ['МЫ НИКОГДА', 'НЕ ОТСТАНЕМ']
+  ];
+
+  let i = 0;
+  while (true) {
+    // Иногда случайный скример
+    if (Math.random() < 0.35) {
+      await sleep(1500);
+      $('screamer').classList.add('flash');
+      playScream();
+      await sleep(400);
+      $('screamer').classList.remove('flash');
+      triggerGlitchBar();
+    }
+
+    // Смена текста
+    const p = phrases[i % phrases.length];
+    $('massiveTitle').textContent = p[0];
+    $('massiveSub').textContent = p[1];
+    i++;
+
+    // Эффект вспышки лица
+    $('horrorFace').classList.add('flash');
+    playGlitch();
+    await sleep(200);
+    $('horrorFace').classList.remove('flash');
+
+    await sleep(3500);
+
+    if (Math.random() < 0.5) triggerGlitchBar();
+    await sleep(1000);
+  }
+}
+
+/* ============================================================
+   ВЫХОД
+   ============================================================ */
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    document.body.innerHTML = `
+      <div style="
+        position: fixed; inset: 0; background: #000;
+        display: flex; align-items: center; justify-content: center;
+        font-family: monospace; color: #333; font-size: 16px;
+      ">сигнал потерян</div>
+    `;
+    try { window.close(); } catch (err) {}
+  }
 });
-}
-if(saverOn())setTimeout(tick,1000);else requestAnimationFrame(tick);
-}
-addEventListener('resize',size);
 
-function renderPlan(){
-var l=S.plan.slice().sort(function(a,b){return a.time<b.time?-1:a.time>b.time?1:0});
-$('plist').innerHTML=l.length?l.map(function(p){
-return '<div class="item'+(p.done?' done':'')+'"><input type="checkbox" '+(p.done?'checked':'')+' onchange="tog('+p.id+')"><span class="t">'+p.time+'</span><span class="x">'+esc(p.text)+'</span><button class="del" onclick="delP('+p.id+')">×</button></div>'
-}).join(''):'<div class="empty">Пока пусто. Добавьте первое дело.</div>';
-}
-function renderNotes(){
-$('nlist').innerHTML=S.notes.length?S.notes.map(function(n){
-return '<div class="note"><b>'+esc(n.title||'Без названия')+'</b><p>'+esc(n.text)+'</p><button class="del" onclick="delN('+n.id+')">× удалить</button></div>'
-}).join(''):'<div class="empty">Заметок пока нет.</div>';
-}
-function tog(id){S.plan.forEach(function(p){if(p.id===id)p.done=!p.done});save();renderPlan()}
-function delP(id){S.plan=S.plan.filter(function(p){return p.id!==id});save();renderPlan()}
-function delN(id){S.notes=S.notes.filter(function(n){return n.id!==id});save();renderNotes()}
-
-$('padd').onclick=function(){
-var t=$('pt').value,x=$('px').value.trim();
-if(!t||!x)return;
-S.plan.push({id:Date.now(),time:t,text:x,done:false});
-$('px').value='';save();renderPlan();
-};
-$('nadd').onclick=function(){
-var t=$('nt').value.trim(),x=$('nx').value.trim();
-if(!x&&!t)return;
-S.notes.unshift({id:Date.now(),title:t,text:x});
-$('nt').value='';$('nx').value='';save();renderNotes();
-};
-$('demo').onclick=function(){demoData();save();renderPlan();renderNotes()};
-$('clr').onclick=function(){
-if(confirm('Удалить всё расписание и все заметки?')){S.plan=[];S.notes=[];save();renderPlan();renderNotes()}
-};
-$('snowtg').onchange=function(){S.snow=this.checked;save()};
-
-document.querySelectorAll('nav button[data-tab]').forEach(function(b){
-b.onclick=function(){
-document.querySelectorAll('nav button[data-tab]').forEach(function(x){x.classList.remove('on')});
-b.classList.add('on');
-['plan','notes','set','me','ai'].forEach(function(s){$(s).classList.toggle('hide',s!==b.dataset.tab)});if(b.dataset.tab==='ai')netCheck();
-};
-});
-document.querySelectorAll('input[name=th]').forEach(function(r){
-r.onchange=function(){S.theme=r.value;save();applyTheme()};
-});
-
-function countdown(){
-var n=new Date(),y=n.getFullYear()+1,t=new Date(y,0,1)-n;
-var d=Math.floor(t/864e5),h=Math.floor(t%864e5/36e5);
-$('count').textContent='До Нового '+y+' года: '+d+' дн. '+h+' ч.';
-}
-
-load();
-document.querySelector('input[name=th][value='+S.theme+']').checked=true;
-$('snowtg').checked=S.snow;
-applyTheme();renderPlan();renderNotes();countdown();initSnow();tick();
-setInterval(function(){applyTheme();countdown()},60000);
-$('nsave').onclick=function(){S.nick=$('nick').value.trim();save()};
-renderProfile();
-initCloud();initAI();initLogin();winterInit();
-var wind=0;
-function applyDesk(){
-var on=!!S.desktop;
-document.documentElement.classList.toggle('desktop',on);
-$('desktg').checked=on;$('deskbar').classList.toggle('hide',!on);
-var vp=document.querySelector('meta[name=viewport]');
-if(vp){if(on){if(!vp.dataset.o)vp.dataset.o=vp.content;vp.content='width=1100, initial-scale=1'}else if(vp.dataset.o){vp.content=vp.dataset.o}}
-}
-function renderIsland(){
-var el=$('island');if(!el)return;
-var n=new Date(),hm=('0'+n.getHours()).slice(-2)+':'+('0'+n.getMinutes()).slice(-2);
-var open=S.plan.filter(function(p){return !p.done}).sort(function(a,b){return a.time<b.time?-1:1});
-var nx=open.filter(function(p){return p.time>=hm})[0]||open[0];
-el.innerHTML=nx?'<i></i><div><small>Ближайшее дело</small><br><b>'+esc(nx.time)+' · '+esc(nx.text)+'</b></div>':'<i></i><div><b>Все дела выполнены</b></div>';
-}
-var _rp=renderPlan;renderPlan=function(){_rp();renderIsland()};
-function winterInit(){
-$('desktg').onchange=function(){S.desktop=this.checked;persist();applyDesk()};
-$('deskoff').onclick=function(){S.desktop=false;persist();applyDesk()};
-$('whatsnew').onclick=function(){$('sheet').classList.remove('hide')};
-$('sheetok').onclick=function(){$('sheet').classList.add('hide');S.seenW=true;persist()};
-applyDesk();renderIsland();setInterval(renderIsland,60000);
-if(!S.seenW)setTimeout(function(){$('sheet').classList.remove('hide')},700);
-document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('button,label')&&navigator.vibrate)navigator.vibrate(8)});
-}
+/* ============================================================
+   СТАРТ
+   ============================================================ */
+runSequence();
 </script>
 </body>
-                         </html>
+  </html>
